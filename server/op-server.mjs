@@ -17,12 +17,32 @@ const op = createOp({
   privateKey: KEY_PATH ? readFileSync(KEY_PATH, 'utf8') : undefined,
   demoDriverWallet: process.env.OP_DEMO_DRIVER_WALLET,
   demoPassengerWallet: process.env.OP_DEMO_PASSENGER_WALLET,
+  lenientHash: process.env.OP_LENIENT_HASH === '1',
   log: (m, x) => console.log(m, x ?? ''),
 })
 
 /** Payments in progress. In memory on purpose: restarting clears them. */
 const sessions = new Map()
-const store = { get: async (sid) => sessions.get(sid), put: async (s) => void sessions.set(s.id, s) }
+const store = {
+  get: async (sid) => sessions.get(sid),
+  put: async (s) => void sessions.set(s.id, s),
+  claim: async (sid) => {
+    const s = sessions.get(sid)
+    if (!s || s.status !== 'awaiting_consent' || s.claimed) return null
+    s.claimed = true
+    return s
+  },
+}
+
+/** New payments per client address: 20 a minute, like the Worker's rate limit. */
+const starts = new Map()
+const allowStart = (ip) => {
+  const now = Date.now()
+  const recent = (starts.get(ip) ?? []).filter((t) => now - t < 60_000)
+  recent.push(now)
+  starts.set(ip, recent)
+  return recent.length <= 20
+}
 
 createServer(async (req, res) => {
   let body
@@ -34,7 +54,7 @@ createServer(async (req, res) => {
   const request = new Request(new URL(req.url, PUBLIC_URL), { method: req.method, headers: req.headers, body })
   const response = await handle(op, store, request, {
     publicUrl: PUBLIC_URL, appUrl: APP_URL, allowedReturn: process.env.ALLOWED_RETURN,
-    log: (m, e) => console.error(m, e),
+    log: (m, e) => console.error(m, e), allowStart: async () => allowStart(req.socket.remoteAddress ?? 'unknown'),
   })
   res.writeHead(response.status, Object.fromEntries(response.headers))
   res.end(Buffer.from(await response.arrayBuffer()))

@@ -1,0 +1,6 @@
+{
+  "name": "taxipay-deck",
+  "private": true,
+  "description": "Builds presentation/TaxiPay-Jimma-Final.pptx. Run: npm install && node build.js",
+  "dependencies": { "pptxgenjs": "^3.12.0" }
+}

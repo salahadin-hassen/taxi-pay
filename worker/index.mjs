@@ -3,6 +3,8 @@
 // Configuration (Cloudflare dashboard or wrangler):
 //   vars:    OP_CLIENT_WALLET_ADDRESS, OP_KEY_ID, OP_DEMO_DRIVER_WALLET, OP_DEMO_PASSENGER_WALLET, ALLOWED_RETURN,
 //            PROXY_ORIGINS (front doors such as the Pages site, see pages/_worker.js)
+//            OP_LENIENT_HASH=1 only to debug a wallet whose approval hash doesn't verify
+//   binding: START_LIMIT (rate limit on new payments, per client address)
 //   secret:  OP_PRIVATE_KEY   (the Ed25519 PEM: `npx wrangler secret put OP_PRIVATE_KEY < private.key`)
 // Without them the API still answers health and public wallet lookups; payments stay off.
 import { DurableObject } from 'cloudflare:workers'
@@ -19,6 +21,14 @@ export class PaymentSession extends DurableObject {
     await this.ctx.storage.put('s', s)
     await this.ctx.storage.setAlarm(Date.now() + SESSION_TTL_MS)
   }
+  /** Atomic: only the first caller gets the session back, so a payment can't be finished twice. */
+  async claim() {
+    const s = await this.ctx.storage.get('s')
+    if (!s || s.status !== 'awaiting_consent' || s.claimed) return null
+    s.claimed = true
+    await this.ctx.storage.put('s', s)
+    return s
+  }
   async alarm() {
     await this.ctx.storage.deleteAll()
   }
@@ -33,6 +43,7 @@ const opFor = (env) => {
     privateKey: env.OP_PRIVATE_KEY,
     demoDriverWallet: env.OP_DEMO_DRIVER_WALLET,
     demoPassengerWallet: env.OP_DEMO_PASSENGER_WALLET,
+    lenientHash: env.OP_LENIENT_HASH === '1',
     log: (m, x) => console.log(m, x ?? ''),
   })
   cached = { env, op }
@@ -40,9 +51,11 @@ const opFor = (env) => {
 }
 
 const UUID = /^[0-9a-f-]{36}$/
+const session = (env, sid) => env.PAYMENT_SESSIONS.get(env.PAYMENT_SESSIONS.idFromName(sid))
 const storeFor = (env) => ({
-  get: async (sid) => (UUID.test(sid) ? env.PAYMENT_SESSIONS.get(env.PAYMENT_SESSIONS.idFromName(sid)).read() : null),
-  put: async (s) => env.PAYMENT_SESSIONS.get(env.PAYMENT_SESSIONS.idFromName(s.id)).write(s),
+  get: async (sid) => (UUID.test(sid) ? session(env, sid).read() : null),
+  put: async (s) => session(env, s.id).write(s),
+  claim: async (sid) => (UUID.test(sid) ? session(env, sid).claim() : null),
 })
 
 export default {
@@ -51,10 +64,14 @@ export default {
     if (url.pathname.startsWith('/api/op/')) {
       // A listed front door (the Pages site) may say which public address the passenger is on.
       const fwd = request.headers.get('x-taxipay-origin')
-      const origin = fwd && (env.PROXY_ORIGINS ?? '').split(',').includes(fwd) ? fwd : url.origin
+      const proxied = Boolean(fwd && (env.PROXY_ORIGINS ?? '').split(',').includes(fwd))
+      const origin = proxied ? fwd : url.origin
+      // Rate limit new payments per client address (the front door passes the rider's own).
+      const ip = (proxied && request.headers.get('x-taxipay-client-ip')) || request.headers.get('cf-connecting-ip') || 'unknown'
+      const allowStart = async () => !env.START_LIMIT || (await env.START_LIMIT.limit({ key: `start:${ip}` })).success
       return handle(opFor(env), storeFor(env), request, {
         publicUrl: origin, appUrl: origin, allowedReturn: env.ALLOWED_RETURN ?? '',
-        log: (m, e) => console.error(m, e?.stack ?? e),
+        log: (m, e) => console.error(m, e?.stack ?? e), allowStart,
       })
     }
     return env.ASSETS.fetch(request)

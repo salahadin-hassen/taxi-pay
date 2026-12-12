@@ -50,6 +50,7 @@ const pick = (q) => q && { debitAmount: q.debitAmount, receiveAmount: q.receiveA
  * @param {string} [cfg.privateKey]     the matching Ed25519 private key (PEM)
  * @param {string} [cfg.demoDriverWallet]
  * @param {string} [cfg.demoPassengerWallet]
+ * @param {boolean} [cfg.lenientHash] log, rather than reject, a wallet approval whose GNAP hash does not match
  * @param {(msg: string, extra?: unknown) => void} [cfg.log]
  */
 export function createOp(cfg) {
@@ -88,6 +89,7 @@ export function createOp(cfg) {
 
     const receiver = await wallet(driverWallet)
     const sender = await wallet(passengerWallet)
+    if (receiver.id === sender.id) throw httpError(400, 'same_wallet', 'The passenger and driver wallets are the same.')
     s.receiver = receiver
     s.sender = sender
     step(s, 'wallet_addresses')
@@ -136,6 +138,16 @@ export function createOp(cfg) {
     return { session: s, response: { sid: s.id, redirect: outGrant.interact.redirect, quote: pick(quote) } }
   }
 
+  async function hashMatches(s, interactRef, hash) {
+    if (!hash) return false
+    const base = s.sender.authServer.replace(/\/$/, '')
+    // The grant endpoint is the auth server URL; accept it with or without the trailing slash.
+    for (const endpoint of [`${base}/`, base]) {
+      if ((await sha256b64(`${s.nonce}\n${s.interactNonce}\n${interactRef}\n${endpoint}`)) === hash) return true
+    }
+    return false
+  }
+
   /** Steps 7 and 8, after the wallet redirects the passenger back. */
   async function finish(s, { interact_ref, hash, result }) {
     if (s.status !== 'awaiting_consent') return s
@@ -145,9 +157,12 @@ export function createOp(cfg) {
       return s
     }
     const c = await client()
-    // GNAP finish hash: proves the redirect came from this grant.
-    const expected = await sha256b64(`${s.nonce}\n${s.interactNonce}\n${interact_ref}\n${s.sender.authServer}/`)
-    if (hash && hash !== expected) log(`[${s.id.slice(0, 8)}] interaction hash did not match (continuing: test network demo)`)
+    // GNAP finish hash: proves the redirect came from the passenger's auth server for this grant,
+    // so a forged or replayed return link can't complete someone else's payment.
+    if (!(await hashMatches(s, interact_ref, hash))) {
+      if (!cfg.lenientHash) throw httpError(400, 'bad_interaction_hash', 'The wallet’s approval could not be verified. Nothing was paid.')
+      log(`[${s.id.slice(0, 8)}] interaction hash did not match (OP_LENIENT_HASH is on: continuing)`)
+    }
 
     const grant = await c.grant.continue({ url: s.continue.uri, accessToken: s.continue.token }, { interact_ref })
     if (!isFinalizedGrant(grant)) throw httpError(502, 'grant_failed', 'Grant continuation did not finalise')
@@ -212,14 +227,20 @@ export function createOp(cfg) {
 export function returnAllowed(u, appUrl, extra = '') {
   try {
     const x = new URL(u)
-    return u.startsWith(appUrl) || /^(localhost|127\.0\.0\.1)$/.test(x.hostname) || extra.split(',').filter(Boolean).some((p) => u.startsWith(p))
+    // Compare whole origins: a prefix test would let https://app.example.evil.com through.
+    return x.origin === new URL(appUrl).origin || /^(localhost|127\.0\.0\.1)$/.test(x.hostname) || extra.split(',').filter(Boolean).some((p) => u.startsWith(p))
   } catch {
     return false
   }
 }
 
-/** One request router for both runtimes. `store` has async get(sid) and put(session). */
-export async function handle(op, store, request, { publicUrl, appUrl, allowedReturn = '', log = () => {} }) {
+/**
+ * One request router for both runtimes. `store` has async get(sid), put(session) and
+ * claim(sid): claim marks a session as being finished and returns it only to the first
+ * caller, so a double-clicked or replayed return link can't create a second payment.
+ * `allowStart()` is the caller's rate limit for new payments.
+ */
+export async function handle(op, store, request, { publicUrl, appUrl, allowedReturn = '', log = () => {}, allowStart = async () => true }) {
   const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS' }
   const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...CORS } })
   const u = new URL(request.url)
@@ -233,6 +254,7 @@ export async function handle(op, store, request, { publicUrl, appUrl, allowedRet
     if (request.method === 'GET' && u.pathname === '/api/op/health') return json(200, op.health())
     if (request.method === 'GET' && u.pathname === '/api/op/wallet') return json(200, await op.wallet(u.searchParams.get('url')))
     if (request.method === 'POST' && u.pathname === '/api/op/start') {
+      if (!(await allowStart())) throw httpError(429, 'rate_limited', 'Too many payments started from here. Wait a minute and try again.')
       const raw = await request.text()
       if (raw.length > 10_000) throw httpError(413, 'too_large', 'Body too large')
       let body
@@ -243,7 +265,13 @@ export async function handle(op, store, request, { publicUrl, appUrl, allowedRet
       return json(200, response)
     }
     if (request.method === 'GET' && u.pathname === '/api/op/finish') {
-      const s = await load()
+      const sid = u.searchParams.get('sid') ?? ''
+      const s = await store.claim(sid)
+      if (!s) {
+        // Already finished (or being finished): show its status instead of paying again.
+        const seen = await load()
+        return new Response(null, { status: 302, headers: { location: `${seen.returnTo}#/pay/live/${seen.id}` } })
+      }
       try {
         await op.finish(s, Object.fromEntries(u.searchParams))
       } catch (e) {

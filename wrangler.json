@@ -30,6 +30,16 @@
       ]
     }
   ],
+  "ratelimits": [
+    {
+      "name": "START_LIMIT",
+      "namespace_id": "1001",
+      "simple": {
+        "limit": 20,
+        "period": 60
+      }
+    }
+  ],
   "vars": {
     "ALLOWED_RETURN": "https://localhost/",
     "OP_CLIENT_WALLET_ADDRESS": "https://ilp.interledger-test.dev/7b790d88",

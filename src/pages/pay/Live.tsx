@@ -77,6 +77,7 @@ export function LivePage({ sid }: { sid: string }) {
         <div className="screen__body">
           {(lost || !online) && <p className="note note--offline" role="status"><Icon name="alert" size={16} />{t.live.offline}</p>}
           {error && <p className="note note--error" role="alert">{error}</p>}
+          {s?.status === 'failed' && s.error && <p className="note note--error" role="alert">{s.error}</p>}
 
           <div className={`outcome ${ok ? 'outcome--completed' : bad ? 'outcome--failed' : 'outcome--pending'}`}>
             <span className="outcome__icon">{ok ? <Icon name="check" size={28} strokeWidth={2.4} /> : bad ? <Icon name="alert" size={28} strokeWidth={2.2} /> : <span className="pulse" aria-hidden="true" />}</span>

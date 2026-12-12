@@ -16,3 +16,7 @@ server/*.pem
 # LibreOffice lock files
 .~lock.*
 .pages-dist/
+
+# Deck build dependencies
+presentation/build/node_modules/
+presentation/build/old-notes.json

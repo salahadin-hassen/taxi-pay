@@ -697,7 +697,10 @@ function Ussd() {
             </li>
           ))}
         </ol>
-        <p className="ussd__foot t-caption muted">{u.foot}</p>
+        <div className="ussd__foot">
+          <Button to="/ussd" variant="secondary" icon="phone" arrow>{t.ussdSim.cta}</Button>
+          <p className="t-caption muted">{u.foot}</p>
+        </div>
       </div>
     </section>
   )

@@ -10,6 +10,7 @@ export default {
     if (url.pathname.startsWith('/api/')) {
       const headers = new Headers(request.headers)
       headers.set('x-taxipay-origin', url.origin)
+      headers.set('x-taxipay-client-ip', request.headers.get('cf-connecting-ip') ?? '')
       const upstream = await fetch(API + url.pathname + url.search, {
         method: request.method,
         headers,

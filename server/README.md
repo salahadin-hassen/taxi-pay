@@ -67,6 +67,21 @@ until the money has arrived.
 The local server keeps sessions in memory, so restarting it forgets payments in
 progress.
 
+### Safeguards
+
+- **One payment per session.** Finishing claims the session atomically (a Durable Object in
+  production), so a double-tapped or replayed return link can't create a second outgoing payment.
+  The wallet grant is also capped at the quoted debit amount.
+- **Verified approval.** The GNAP `hash` on the wallet's return link must match this grant's
+  nonces, or nothing is paid. Set `OP_LENIENT_HASH=1` only to debug a wallet whose hash doesn't verify.
+- **Return addresses.** The wallet only sends riders back to the app's own origin or a listed one
+  (`ALLOWED_RETURN`), compared as whole origins.
+- **Rate limit.** 20 new payments a minute per client address (`START_LIMIT` in `wrangler.json`).
+- **No self-payment.** The passenger and driver wallets must differ.
+- Sessions expire an hour after their last change, and incoming payments after 10 minutes.
+
+`npm test` covers the session and return-address rules (`server/__tests__`).
+
 ## On phones
 
 **Installable web app.** Open the site in Chrome on Android (or Safari on iPhone) and

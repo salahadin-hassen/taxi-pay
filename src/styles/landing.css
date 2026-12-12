@@ -423,7 +423,8 @@
 .ussd__first { font-weight: 700; }
 .ussd__input { padding: 9px 12px; border: 1.5px solid var(--blue-soft); border-radius: var(--r-s); color: var(--blue-soft); font-weight: 600; }
 .ussd__note { font-family: var(--font-sans); font-size: 13px; line-height: 1.4; color: var(--on-dark-muted); }
-.ussd__foot { max-width: 70ch; }
+.ussd__foot { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; max-width: 70ch; }
+.ussd__foot .btn { width: auto; }
 @media (min-width: 1024px) { .ussd__steps { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: visible; padding-bottom: 0; } }
 
 /* ── Closing ─────────────────────────────────────────────── */

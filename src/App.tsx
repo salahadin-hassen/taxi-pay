@@ -13,6 +13,7 @@ import { DriverHome } from './pages/driver/Home'
 import { RegisterPage } from './pages/driver/Register'
 import { QrPage } from './pages/driver/Qr'
 import { StickerPage } from './pages/driver/StickerPage'
+import { UssdPage } from './pages/ussd/Ussd'
 import { DesignSystem } from './pages/system/DesignSystem'
 import { NotFound } from './pages/NotFound'
 
@@ -34,6 +35,7 @@ function Routes() {
   if (path === '/driver/register') return <RegisterPage />
   if (path === '/driver/qr') return <QrPage />
   if (path === '/driver/sticker') return <StickerPage />
+  if (path === '/ussd') return <UssdPage />
   if (path === '/design') return <DesignSystem />
   return <NotFound />
 }
@@ -41,6 +43,7 @@ function Routes() {
 const TITLES: [RegExp, string][] = [
   [/^\/pay/, 'Pay a fare · TaxiPay'],
   [/^\/driver/, 'Driver · TaxiPay'],
+  [/^\/ussd/, 'USSD preview · TaxiPay'],
   [/^\/design/, 'Design system · TaxiPay'],
 ]
 
