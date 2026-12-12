@@ -4,7 +4,7 @@ import { EXAMPLE_DRIVERS, shortName, type PaymentStatus, type Transaction } from
 import { earningsToday, exampleHistory } from '../../lib/examples'
 import { formatEtb, formatValue } from '../../lib/money'
 import { currentDriver, signInAsExample, signOut, transactionsFor, useAppState } from '../../lib/store'
-import { AppBar, AppScreen, toast } from '../../components/chrome'
+import { AppBar, AppScreen, OfflineNote, toast } from '../../components/chrome'
 import { Icon } from '../../components/Icon'
 import { Mark } from '../../components/Brand'
 import { Button, ExampleTag, Plate, SimulatedTag, StatusBadge } from '../../components/ui'
@@ -65,7 +65,7 @@ function Dashboard() {
     if (seen.current) {
       const n = done.find((x) => !seen.current!.has(x.id))
       if (n) {
-        toast(`${t.driver.newPayment} · ${formatEtb(n.receiveMinor)} · ${t.common.simulated}`, 'success')
+        toast(n.live ? `${t.driver.newPayment} · ${n.live.received} · ${t.live.tag}` : `${t.driver.newPayment} · ${formatEtb(n.receiveMinor)} · ${t.common.simulated}`, 'success')
         setFresh(n.id)
       }
     }
@@ -90,6 +90,7 @@ function Dashboard() {
       <AppBar />
       <div className="screen">
         <div className="screen__body dash">
+          <OfflineNote text={t.driver.offline} />
           {(driver.example || anyExample) && (
             <p className="note note--example"><Icon name="info" size={16} />{t.driver.exampleBanner}</p>
           )}

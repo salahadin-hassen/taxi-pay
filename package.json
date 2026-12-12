@@ -11,18 +11,24 @@
     "test": "vitest run",
     "typecheck": "tsc -b",
     "shots": "node e2e/shots.mjs",
-    "flows": "node e2e/flows.mjs"
+    "flows": "node e2e/flows.mjs",
+    "op": "node --env-file=server/.env server/op-server.mjs",
+    "android": "npm run build && npx cap sync android && cd android && ./gradlew assembleDebug"
   },
   "dependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/core": "^6.2.4",
     "@fontsource-variable/inter": "^5.3.0",
     "@fontsource/instrument-serif": "^5.3.0",
     "@fontsource/noto-sans-ethiopic": "^5.3.0",
     "@fontsource/noto-serif-ethiopic": "^5.3.0",
+    "@interledger/open-payments": "^7.4.1",
     "qrcode-generator": "^2.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "^6.2.4",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

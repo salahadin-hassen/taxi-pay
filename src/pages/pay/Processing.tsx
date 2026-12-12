@@ -3,7 +3,7 @@ import { useT } from '../../i18n'
 import { navigate, Redirect } from '../../lib/router'
 import { allDrivers, upsertTransaction, useAppState } from '../../lib/store'
 import { PROCESS_STEPS, STEPS_DONE_BEFORE_PROCESSING, runPayment, setDraft, transactionFromDraft, useDraft } from '../../lib/paymentFlow'
-import { AppScreen } from '../../components/chrome'
+import { AppScreen, OfflineNote } from '../../components/chrome'
 import { Icon } from '../../components/Icon'
 import { SimulatedTag } from '../../components/ui'
 import { AmountHero } from './views'
@@ -51,6 +51,7 @@ export function ProcessingPage({ driverId }: { driverId: string }) {
             <AmountHero minor={draft.quote.debitAmount.value} size="m" />
             <SimulatedTag size="m" />
           </div>
+          <OfflineNote text={t.processing.offline} />
           {uncertain && <p className="processing__note" role="status"><Icon name="clock" size={16} />{t.processing.uncertain}</p>}
           <ol className="steps" aria-label={t.processing.title}>
             {PROCESS_STEPS.map((s, i) => {

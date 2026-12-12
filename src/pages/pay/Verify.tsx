@@ -1,10 +1,10 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { useT } from '../../i18n'
-import { formatValue, parseEtb } from '../../lib/money'
+import { formatEtb, formatValue, parseEtb } from '../../lib/money'
 import { navigate } from '../../lib/router'
 import { allDrivers, useAppState } from '../../lib/store'
 import { setDraft } from '../../lib/paymentFlow'
-import { ActionBar, AppBar, AppScreen } from '../../components/chrome'
+import { ActionBar, AppBar, AppScreen, OfflineNote } from '../../components/chrome'
 import { Icon } from '../../components/Icon'
 import { Button } from '../../components/ui'
 import { DriverCard } from './views'
@@ -18,7 +18,10 @@ export function VerifyPage({ driverId, presetMinor }: { driverId: string; preset
   const t = useT()
   const state = useAppState()
   const driver = useMemo(() => allDrivers(state).find((d) => d.id === driverId), [state, driverId])
-  const [raw, setRaw] = useState(presetMinor ? formatValue(presetMinor).replace(/,/g, '') : '')
+  // The fare comes from the sticker link or the driver's standard route fare: nobody types it at the roadside.
+  const initial = presetMinor ?? driver?.fareMinor
+  const [raw, setRaw] = useState(initial ? formatValue(initial).replace(/,/g, '') : '')
+  const [people, setPeople] = useState(1)
   const [touched, setTouched] = useState(false)
 
   if (!driver) return <NotFound />
@@ -31,7 +34,7 @@ export function VerifyPage({ driverId, presetMinor }: { driverId: string; preset
     e.preventDefault()
     setTouched(true)
     if (!valid || minor === null) return
-    setDraft({ driverId: driver.id, fareMinor: minor, walletId: 'wallet-a', outcome: 'success' })
+    setDraft({ driverId: driver.id, fareMinor: minor * people, passengers: people, walletId: 'wallet-a', outcome: 'success' })
     navigate(`/pay/${driver.id}/review`)
   }
 
@@ -40,11 +43,12 @@ export function VerifyPage({ driverId, presetMinor }: { driverId: string; preset
       <AppBar back="/pay" title={t.verify.title} />
       <form className="screen" onSubmit={submit} noValidate>
         <div className="screen__body">
+          <OfflineNote text={t.verify.offline} />
           <DriverCard driver={driver} />
           <p className="verify__match"><Icon name="info" size={16} />{t.verify.match}</p>
 
           <div className={`fare${showError ? ' fare--error' : ''}`}>
-            <label htmlFor="fare" className="fare__label">{t.verify.fare}</label>
+            <label htmlFor="fare" className="fare__label">{initial && minor === initial ? t.verify.standard : t.verify.fare}</label>
             <div className="fare__input">
               <span className="fare__cur" aria-hidden="true">ETB</span>
               <input
@@ -60,7 +64,7 @@ export function VerifyPage({ driverId, presetMinor }: { driverId: string; preset
               />
             </div>
             <p id="fare-desc" className="fare__desc" role={showError ? 'alert' : undefined}>
-              {showError ? t.verify.fareError : t.verify.fareHint}
+              {showError ? t.verify.fareError : initial && minor === initial ? t.verify.standardHint : t.verify.fareHint}
             </p>
             <div className="chips" role="group" aria-label={t.verify.fare}>
               {QUICK.map((q) => (
@@ -69,6 +73,16 @@ export function VerifyPage({ driverId, presetMinor }: { driverId: string; preset
                 </button>
               ))}
             </div>
+          </div>
+
+          <div className="people">
+            <span className="people__label" id="people-label">{t.verify.people}</span>
+            <div className="people__stepper" role="group" aria-labelledby="people-label">
+              <button type="button" className="icon-btn people__btn" onClick={() => setPeople((n) => Math.max(1, n - 1))} disabled={people <= 1} aria-label="−1">−</button>
+              <output className="people__n num" aria-live="polite">{people}</output>
+              <button type="button" className="icon-btn people__btn" onClick={() => setPeople((n) => Math.min(6, n + 1))} disabled={people >= 6} aria-label="+1">+</button>
+            </div>
+            {people > 1 && valid && minor !== null && <span className="people__total num">{t.verify.total} {formatEtb(minor * people)}</span>}
           </div>
         </div>
         <ActionBar note={<span className="muted">{t.verify.notMatch}</span>}>

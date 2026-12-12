@@ -43,7 +43,9 @@ The e2e scripts use `playwright-core` with the system Chrome (`CHROME_PATH` over
 
 ## Photography
 
-"Night in Jimma, Ethiopia" and "Street Lights, Jimma" by Rod Waddington, via Wikimedia Commons, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). Colour graded and cropped. Credited in the hero and footer.
+The hero image (`public/img/fare-scan-*`) is an AI-generated illustration, colour graded to the page, and credited as such in the footer.
+
+"Street Lights, Jimma" by Rod Waddington, via Wikimedia Commons, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). Colour graded and cropped. Credited in the footer.
 
 ## Deploy
 

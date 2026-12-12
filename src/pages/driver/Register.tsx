@@ -2,17 +2,38 @@ import { useRef, useState, type FormEvent } from 'react'
 import { fmt, useT } from '../../i18n'
 import { isEthiopianMobile, isPlausiblePlate, normaliseWalletAddress, taxiIdFromPlate, type VehicleType } from '../../lib/domain'
 import { navigate } from '../../lib/router'
+import { parseEtb } from '../../lib/money'
+import { getHealth, resolveWallet } from '../../lib/live'
 import { allDrivers, getState, registerDriver } from '../../lib/store'
 import { ActionBar, AppBar, AppScreen, toast } from '../../components/chrome'
 import { Icon } from '../../components/Icon'
 import { Button, Checkbox, Segmented, TextField } from '../../components/ui'
 
-type Form = { name: string; phone: string; vehicle: VehicleType; plate: string; route: string; wallet: string; agree: boolean }
+type Form = { name: string; phone: string; vehicle: VehicleType; plate: string; route: string; fare: string; wallet: string; agree: boolean }
 type Errors = Partial<Record<keyof Form, string>>
 
 export function RegisterPage() {
   const t = useT()
-  const [f, setF] = useState<Form>({ name: '', phone: '', vehicle: 'minibus', plate: '', route: '', wallet: '', agree: false })
+  const [f, setF] = useState<Form>({ name: '', phone: '', vehicle: 'minibus', plate: '', route: '', fare: '', wallet: '', agree: false })
+  const [walletCheck, setWalletCheck] = useState<{ tone: 'ok' | 'warn' | 'error' | 'busy'; text: string } | null>(null)
+
+  // Onboarding check: resolve the wallet address on the real network and compare the name on it.
+  const checkWallet = async () => {
+    const url = normaliseWalletAddress(f.wallet)
+    if (!url || !(await getHealth())) return setWalletCheck(null) // no server running: skip the check
+    setWalletCheck({ tone: 'busy', text: t.register.walletChecking })
+    try {
+      const w = await resolveWallet(url)
+      const owner = (w.publicName ?? '').trim()
+      const first = f.name.trim().split(/\s+/)[0]?.toLowerCase()
+      const matches = !owner || !first || owner.toLowerCase().includes(first)
+      setWalletCheck(matches
+        ? { tone: 'ok', text: fmt(t.register.walletOk, { name: owner || '—', asset: w.assetCode }) }
+        : { tone: 'warn', text: fmt(t.register.walletMismatch, { name: owner }) })
+    } catch {
+      setWalletCheck({ tone: 'error', text: t.register.walletUnknown })
+    }
+  }
   const [errors, setErrors] = useState<Errors>({})
   const [submitted, setSubmitted] = useState(false)
   const summaryRef = useRef<HTMLDivElement>(null)
@@ -52,6 +73,7 @@ export function RegisterPage() {
       vehicle: f.vehicle,
       plate,
       route: f.route.trim() || undefined,
+      fareMinor: parseEtb(f.fare) ?? undefined,
       walletAddress: normaliseWalletAddress(f.wallet)!,
       example: false,
     })
@@ -90,11 +112,13 @@ export function RegisterPage() {
             />
             <TextField label={t.register.plate} hint={t.register.plateHint} placeholder="3-A 01422" autoCapitalize="characters" value={f.plate} onChange={(e) => set('plate', e.target.value)} error={errors.plate} />
             <TextField label={t.register.route} placeholder={t.register.routePlaceholder} value={f.route} onChange={(e) => set('route', e.target.value)} />
+            <TextField label={t.register.fare} hint={t.register.fareHint} inputMode="decimal" placeholder="15" prefix="ETB" value={f.fare} onChange={(e) => set('fare', e.target.value.replace(/[^\d.]/g, ''))} />
           </fieldset>
 
           <fieldset className="form__group">
             <legend className="form__legend">{t.register.payments}</legend>
-            <TextField label={t.register.wallet} hint={t.register.walletHint} placeholder="$wallet.example/your-name" autoCapitalize="none" autoCorrect="off" spellCheck={false} inputMode="url" value={f.wallet} onChange={(e) => set('wallet', e.target.value)} error={errors.wallet} />
+            <TextField label={t.register.wallet} hint={t.register.walletHint} placeholder="$wallet.example/your-name" autoCapitalize="none" autoCorrect="off" spellCheck={false} inputMode="url" value={f.wallet} onChange={(e) => { set('wallet', e.target.value); setWalletCheck(null) }} onBlur={checkWallet} error={errors.wallet} />
+            {walletCheck && <p className={`wallet-check wallet-check--${walletCheck.tone}`} role="status"><Icon name={walletCheck.tone === 'ok' ? 'check' : walletCheck.tone === 'busy' ? 'clock' : 'alert'} size={15} />{walletCheck.text}</p>}
             <Checkbox label={t.register.agree} checked={f.agree} onChange={(v) => set('agree', v)} error={errors.agree} />
           </fieldset>
         </div>

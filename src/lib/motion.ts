@@ -58,15 +58,18 @@ export function useParallax<T extends HTMLElement>(ref: RefObject<T | null>) {
 }
 
 /** Is the element on screen? Used to start and pause autoplaying demos. */
-export function useInView<T extends HTMLElement>(ref: RefObject<T | null>, rootMargin = '0px') {
+export function useInView<T extends HTMLElement>(ref: RefObject<T | null>, rootMargin = '0px', once = false) {
   const [inView, setInView] = useState(false)
   useEffect(() => {
     const el = ref.current
     if (!el || !('IntersectionObserver' in window)) return
-    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { rootMargin })
+    const io = new IntersectionObserver(([e]) => {
+      if (once && e.isIntersecting) { setInView(true); io.disconnect(); return }
+      if (!once) setInView(e.isIntersecting)
+    }, { rootMargin })
     io.observe(el)
     return () => io.disconnect()
-  }, [ref, rootMargin])
+  }, [ref, rootMargin, once])
   return inView
 }
 

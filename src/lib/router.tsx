@@ -24,7 +24,10 @@ function readRoute(): string {
  */
 const listeners = new Set<() => void>()
 const notify = () => listeners.forEach((l) => l())
-type VTDocument = Document & { startViewTransition?: (cb: () => void) => unknown }
+type VT = { finished: Promise<void>; ready: Promise<void>; updateCallbackDone: Promise<void>; skipTransition: () => void }
+type VTDocument = Document & { startViewTransition?: (cb: () => void) => VT }
+let active: VT | null = null
+const ignore = () => {}
 
 if (typeof window !== 'undefined') {
   window.addEventListener('hashchange', () => {
@@ -33,7 +36,15 @@ if (typeof window !== 'undefined') {
     const doc = document as VTDocument
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (before === after || !doc.startViewTransition || reduced) return notify()
-    doc.startViewTransition(() => flushSync(notify))
+    // A navigation during a running transition: finish the old one and swap
+    // instantly, so fast taps never leave a stale screen on view.
+    if (active) { active.skipTransition(); return notify() }
+    const vt = doc.startViewTransition(() => flushSync(notify))
+    active = vt
+    // Aborted or skipped transitions reject; the DOM update still happens.
+    vt.ready.catch(ignore)
+    vt.updateCallbackDone.catch(ignore)
+    vt.finished.catch(ignore).finally(() => { if (active === vt) active = null })
   })
 }
 

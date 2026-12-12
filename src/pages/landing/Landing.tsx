@@ -6,7 +6,7 @@ import { payLink } from '../../lib/qr'
 import { Link } from '../../lib/router'
 import { prefersReducedMotion, useCountUp, useInView, useParallax, useReveal } from '../../lib/motion'
 import { LangSwitch, Sheet } from '../../components/chrome'
-import { Logo, Mark } from '../../components/Brand'
+import { Logo } from '../../components/Brand'
 import { Icon } from '../../components/Icon'
 import { QRCode } from '../../components/QRCode'
 import { Sticker } from '../../components/Sticker'
@@ -91,10 +91,10 @@ function Hero() {
   return (
     <section ref={ref} className="hero on-dark" id="top" aria-labelledby="hero-title">
       <Photo
-        name="jimma-night"
-        widths={[900, 1600]}
+        name="fare-scan"
+        widths={[800, 1248]}
         sizes="(min-width: 1024px) 54vw, 100vw"
-        alt="A blue bajaj moving through a Jimma street at dusk, streetlights coming on under a deep blue sky"
+        alt={t.hero.photoAlt}
         className="hero__photo"
         priority
       />
@@ -115,7 +115,6 @@ function Hero() {
           </div>
         </div>
       </div>
-      <p className="hero__credit"><span>{t.hero.place}</span> · Rod Waddington, CC BY-SA 2.0</p>
     </section>
   )
 }
@@ -123,16 +122,27 @@ function Hero() {
 /* ── Statement ───────────────────────────────────────────── */
 function Statement() {
   const t = useT()
+  const ref = useRef<HTMLElement>(null)
+  useParallax(ref)
   const points = [
     ['cash', t.statement.p1t, t.statement.p1],
     ['wallet', t.statement.p2t, t.statement.p2],
     ['shield', t.statement.p3t, t.statement.p3],
   ] as const
   return (
-    <section className="statement wrap" aria-label={t.statement.p1t}>
-      <p className="display t-d2 statement__text" data-reveal>
-        {t.statement.textA}<em>{t.statement.textB}</em>
-      </p>
+    <section ref={ref} className="statement wrap" aria-label={t.statement.p1t}>
+      <div className="statement__lead">
+        <p className="display t-d2 statement__text" data-reveal>
+          {t.statement.textA}<em>{t.statement.textB}</em>
+        </p>
+        <figure className="statement__visual" data-reveal style={stagger(1)}>
+          <picture className="statement__notes">
+            <source type="image/webp" srcSet="/img/birr-notes-900.webp 900w, /img/birr-notes-1800.webp 1800w" sizes="(min-width: 1024px) 760px, 110vw" />
+            <img src="/img/birr-notes-900.png" alt={t.statement.photoAlt} width={1400} height={1000} loading="lazy" decoding="async" />
+          </picture>
+          <figcaption className="t-caption muted">{t.statement.photoCaption}</figcaption>
+        </figure>
+      </div>
       <ul className="statement__points">
         {points.map(([icon, title, body], i) => (
           <li key={title} data-reveal style={stagger(i)}>
@@ -418,7 +428,7 @@ function LiveDemo() {
                 <span className="duo__earn-value num"><small>ETB</small>{formatValue(shownTotal)}</span>
               </div>
               <ul className="duo__log" aria-live="polite">
-                {log.length === 0 && <li className="duo__empty">{t.driver.empty}</li>}
+                {log.length === 0 && <li className="duo__empty">{t.demo.empty}</li>}
                 {log.map((x) => (
                   <li key={x.id} className="duo__tx">
                     <span className="duo__tx-icon"><Icon name="arrowLeft" size={14} strokeWidth={2.4} /></span>
@@ -441,35 +451,132 @@ function Drivers() {
   const t = useT()
   const ref = useRef<HTMLElement>(null)
   useParallax(ref)
+  // One orchestrated moment: when the livery comes into view the stripe runs
+  // across and the sticker is pressed onto the body.
+  const applied = useInView(ref, '0px 0px -30% 0px', true)
   return (
-    <section id="drivers" ref={ref} className="drivers wrap" aria-labelledby="drivers-title">
-      <figure className="drivers__visual" data-reveal>
-        <div className="drivers__photo">
-          <Photo name="minibus-addis" widths={[800, 1600]} sizes="(min-width: 1024px) 560px, 92vw" alt="A blue-and-white minibus taxi driving towards the camera on a wide road in Addis Ababa, under a cloudy sky" />
+    <section id="drivers" ref={ref} className="livery" data-applied={applied ? '' : undefined} aria-labelledby="drivers-title">
+      <div className="livery__upper">
+        <div className="livery__head wrap">
+          <h2 id="drivers-title" className="display t-d1">{t.drivers.title}</h2>
         </div>
-        <div className="drivers__sticker">
-          <Sticker driver={example} link={exampleLink} />
+        <picture className="livery__photo">
+          <source type="image/webp" srcSet="/img/minibus-wide-1280.webp 1280w, /img/minibus-wide-2400.webp 2400w" sizes="(min-width: 1024px) 58vw, 100vw" />
+          <img src="/img/minibus-wide-1280.jpg" srcSet="/img/minibus-wide-1280.jpg 1280w, /img/minibus-wide-2400.jpg 2400w" sizes="(min-width: 1024px) 58vw, 100vw" alt="A blue-and-white minibus taxi driving towards the camera on a wide road in Addis Ababa" loading="lazy" decoding="async" />
+        </picture>
+      </div>
+      <div className="livery__stripe" aria-hidden="true" />
+      <div className="livery__lower">
+        <div className="livery__body wrap">
+          <div className="livery__copy on-dark">
+            <p className="t-lead" data-reveal>{t.drivers.lead}</p>
+            <ul className="ticks">
+              {[t.drivers.b1, t.drivers.b2, t.drivers.b3].map((b, i) => <li key={b} data-reveal style={stagger(i + 1)}><Icon name="check" size={18} strokeWidth={2.2} />{b}</li>)}
+            </ul>
+            <div data-reveal style={stagger(4)}><Button variant="light" arrow to="/driver">{t.drivers.cta}</Button></div>
+          </div>
+          <div className="livery__sticker">
+            <Sticker driver={example} link={exampleLink} />
+          </div>
+          <p className="livery__credit t-caption">{t.drivers.photoCaption}</p>
         </div>
-        <figcaption className="t-small muted">{t.drivers.photoCaption}</figcaption>
-      </figure>
-      <div className="drivers__copy">
-        <h2 id="drivers-title" className="display t-d1" data-reveal>{t.drivers.title}</h2>
-        <p className="t-lead muted" data-reveal style={stagger(1)}>{t.drivers.lead}</p>
-        <ul className="ticks">
-          {[t.drivers.b1, t.drivers.b2, t.drivers.b3].map((b, i) => <li key={b} data-reveal style={stagger(i + 2)}><Icon name="check" size={18} strokeWidth={2.2} />{b}</li>)}
-        </ul>
-        <div data-reveal style={stagger(5)}><Button arrow to="/driver">{t.drivers.cta}</Button></div>
       </div>
     </section>
   )
 }
 
 /* ── Protocol ────────────────────────────────────────────── */
-type Part = 'app' | 'passenger' | 'rail' | 'driver'
-/* Which parts of the diagram each step lights up. */
-const PROTOCOL_FOCUS: Part[][] = [
-  ['app', 'driver'], ['app', 'driver'], ['passenger'], ['passenger', 'app'], ['passenger', 'rail', 'driver'], ['driver', 'app', 'passenger'],
+/*
+ * The protocol as a rail map. Four lanes: TaxiPay (the app layer) on top,
+ * then the passenger's wallet, the Interledger track and the driver's wallet.
+ * Each step is a station. Dashed lines are messages; the one solid line is
+ * money moving, and it never touches the TaxiPay lane. That is the claim of
+ * the section, drawn rather than stated.
+ */
+const LANES = ['app', 'passenger', 'ilp', 'driver'] as const
+type Lane = (typeof LANES)[number]
+const PROTOCOL_EDGES: { from: Lane; to: Lane; value?: true }[] = [
+  { from: 'app', to: 'driver' },            // 1 resolve the driver's wallet address
+  { from: 'app', to: 'driver' },            // 2 create the incoming payment
+  { from: 'app', to: 'passenger' },         // 3 ask the passenger's wallet for a quote
+  { from: 'app', to: 'passenger' },         // 4 hand over to the wallet for consent
+  { from: 'passenger', to: 'driver', value: true }, // 5 value settles over Interledger
+  { from: 'driver', to: 'app' },            // 6 webhook back to the app
 ]
+
+type Orient = 'h' | 'v'
+const RAIL = {
+  h: { w: 1200, h: 340, lane: { app: 40, passenger: 140, ilp: 218, driver: 296 }, start: 210, end: 1200, divider: 90 },
+  v: { w: 360, h: 660, lane: { app: 168, passenger: 228, ilp: 280, driver: 332 }, start: 160, end: 660, divider: 0 },
+} as const
+function stepPos(o: Orient, i: number) {
+  const g = RAIL[o]
+  const col = (g.end - g.start) / PROTOCOL_EDGES.length
+  return g.start + col * (i + 0.5)
+}
+function railPt(o: Orient, i: number, lane: Lane): [number, number] {
+  const s = stepPos(o, i), l = RAIL[o].lane[lane]
+  return o === 'h' ? [s, l] : [l, s]
+}
+
+function RailMap({ o, step }: { o: Orient; step: number | null }) {
+  const g = RAIL[o]
+  const line = (lane: Lane, off = 0) => {
+    const l = g.lane[lane] + off
+    return o === 'h' ? { x1: g.start - 10, y1: l, x2: g.end, y2: l } : { x1: l, y1: g.start - 10, x2: l, y2: g.end }
+  }
+  const col = (g.end - g.start) / PROTOCOL_EDGES.length
+  const band = step === null ? null : o === 'h'
+    ? { x: stepPos(o, step) - col / 2, y: 0, width: col, height: g.h }
+    : { x: 0, y: stepPos(o, step) - col / 2, width: g.w, height: col }
+  return (
+    <svg className={`railmap railmap--${o}`} viewBox={`0 0 ${g.w} ${g.h}`} aria-hidden="true" focusable="false">
+      {band && <rect className="railmap__band" {...band} />}
+      <line className="railmap__lane railmap__lane--app" {...line('app')} />
+      <line className="railmap__lane" {...line('passenger')} />
+      <line className="railmap__track" {...line('ilp', -4)} />
+      <line className="railmap__track" {...line('ilp', 4)} />
+      <line className="railmap__lane" {...line('driver')} />
+      {PROTOCOL_EDGES.map((_, i) => LANES.map((lane) => {
+        const [cx, cy] = railPt(o, i, lane)
+        return <circle key={`${i}${lane}`} className="railmap__tick" cx={cx} cy={cy} r={2.5} />
+      }))}
+      {PROTOCOL_EDGES.map((e, i) => {
+        const [x1, y1] = railPt(o, i, e.from)
+        const [x2, y2] = railPt(o, i, e.to)
+        const state = step === null || i === step ? '' : 'is-dim'
+        return (
+          <g key={i} className={`railmap__edge ${e.value ? 'railmap__edge--value' : 'railmap__edge--msg'} ${state}`}>
+            <line x1={x1} y1={y1} x2={x2} y2={y2} />
+            <circle className="railmap__stop" cx={x1} cy={y1} r={7} />
+            <circle className="railmap__stop" cx={x2} cy={y2} r={7} />
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+
+/* Phone layout: one row per step, each with its own slice of the four lanes,
+   so the lanes run unbroken down the list and text sets its own height. */
+const ROW_X: Record<Lane, string> = { app: '10%', passenger: '40%', ilp: '66%', driver: '92%' }
+function RailRow({ i }: { i: number }) {
+  const e = PROTOCOL_EDGES[i]
+  return (
+    <svg className="railrow__map" aria-hidden="true" focusable="false">
+      <line className="railmap__lane railmap__lane--app" x1={ROW_X.app} y1="0" x2={ROW_X.app} y2="100%" />
+      <line className="railmap__lane" x1={ROW_X.passenger} y1="0" x2={ROW_X.passenger} y2="100%" />
+      <line className="railmap__track" x1={ROW_X.ilp} y1="0" x2={ROW_X.ilp} y2="100%" transform="translate(-3 0)" />
+      <line className="railmap__track" x1={ROW_X.ilp} y1="0" x2={ROW_X.ilp} y2="100%" transform="translate(3 0)" />
+      <line className="railmap__lane" x1={ROW_X.driver} y1="0" x2={ROW_X.driver} y2="100%" />
+      <g className={`railmap__edge ${e.value ? 'railmap__edge--value' : 'railmap__edge--msg'}`}>
+        <line x1={ROW_X[e.from]} y1="50%" x2={ROW_X[e.to]} y2="50%" />
+        <circle className="railmap__stop" cx={ROW_X[e.from]} cy="50%" r={6} />
+        <circle className="railmap__stop" cx={ROW_X[e.to]} cy="50%" r={6} />
+      </g>
+    </svg>
+  )
+}
 
 function Protocol() {
   const t = useT()
@@ -477,54 +584,68 @@ function Protocol() {
     [t.protocol.st1t, t.protocol.st1], [t.protocol.st2t, t.protocol.st2], [t.protocol.st3t, t.protocol.st3],
     [t.protocol.st4t, t.protocol.st4], [t.protocol.st5t, t.protocol.st5], [t.protocol.st6t, t.protocol.st6],
   ]
-  const [step, setStep] = useState(0)
-  const [playing, setPlaying] = useState(true)
-  const ref = useRef<HTMLElement>(null)
-  const visible = useInView(ref, '-20% 0px')
-  const auto = playing && visible && !prefersReducedMotion()
-
-  useEffect(() => {
-    if (!auto) return
-    const id = window.setInterval(() => setStep((s) => (s + 1) % steps.length), 3600)
-    return () => clearInterval(id)
-  }, [auto, steps.length])
-
-  const on = (part: Part) => (PROTOCOL_FOCUS[step].includes(part) ? ' is-on' : '')
+  const laneLabels: Record<Lane, string> = { app: t.protocol.app, passenger: t.protocol.passenger, ilp: t.protocol.ilp, driver: t.protocol.driver }
+  // Everything is on screen at once. Pointing at a step only highlights it.
+  const [hot, setHot] = useState<number | null>(null)
+  const hover = (i: number) => ({ onMouseEnter: () => setHot(i), onMouseLeave: () => setHot(null) })
+  const pct = (v: number) => `${(v / RAIL.h.h) * 100}%`
 
   return (
-    <section id="protocol" ref={ref} className="protocol on-dark" aria-labelledby="protocol-title">
+    <section id="protocol" className="protocol on-dark" aria-labelledby="protocol-title">
       <div className="wrap">
-        <header className="protocol__head" data-reveal>
+        <header className="protocol__head">
           <h2 id="protocol-title" className="display t-d1">{t.protocol.title}</h2>
-          <p className="t-lead">{t.protocol.lead}</p>
-        </header>
-        <div className={`diagram diagram--step-${step}`} data-reveal role="img" aria-label={`${t.protocol.passenger} → ${t.protocol.ilp} → ${t.protocol.driver}. ${t.protocol.app}: ${t.protocol.appDo}`}>
-          <div className={`diagram__app${on('app')}`}><Mark size={22} /><strong>{t.protocol.app}</strong><span>{t.protocol.appDo}</span></div>
-          <div className="diagram__links" aria-hidden="true"><span className={on('app') && (on('passenger') || step === 3) ? 'is-on' : ''} /><span className={on('app') && on('driver') ? 'is-on' : ''} /></div>
-          <div className="diagram__row">
-            <div className={`diagram__node${on('passenger')}`}><Icon name="wallet" size={20} /><strong>{t.protocol.passenger}</strong><span>{t.protocol.passengerDo}</span></div>
-            <div className={`diagram__rail${on('rail')}`}><span className="diagram__label">{t.protocol.ilp}</span><span className="diagram__line"><span className="diagram__packet" /></span><span className="diagram__sub">{t.protocol.ilpDo}</span></div>
-            <div className={`diagram__node${on('driver')}`}><Icon name="wallet" size={20} /><strong>{t.protocol.driver}</strong><span>{t.protocol.driverDo}</span></div>
+          <div className="protocol__intro">
+            <p className="t-lead">{t.protocol.lead}</p>
+            <ul className="protocol__legend">
+              <li><svg viewBox="0 0 40 8" aria-hidden="true"><line className="legend-value" x1="2" y1="4" x2="38" y2="4" /></svg>{t.protocol.legendValue}</li>
+              <li><svg viewBox="0 0 40 8" aria-hidden="true"><line className="legend-msg" x1="2" y1="4" x2="38" y2="4" /></svg>{t.protocol.legendMsg}</li>
+            </ul>
           </div>
+        </header>
+
+        {/* wide screens: one map, the six steps written under their stations */}
+        <div className="railwrap railwrap--h">
+          <div className="railwrap__canvas">
+            <RailMap o="h" step={hot} />
+            {LANES.map((lane) => (
+              <span key={lane} className="railwrap__lane" style={{ top: pct(RAIL.h.lane[lane]) }}>
+                {laneLabels[lane]}
+                {lane === 'app' && <small>{t.protocol.appLayer}</small>}
+              </span>
+            ))}
+          </div>
+          <ol className="railsteps">
+            {steps.map(([title, body], i) => (
+              <li key={title} className={hot !== null && hot !== i ? 'is-dim' : ''} {...hover(i)}>
+                <h3><span className="num">{i + 1}</span>{title}</h3>
+                <p>{body}</p>
+              </li>
+            ))}
+          </ol>
         </div>
-        <div className="protocol__controls">
-          <button type="button" className="protocol__play" onClick={() => setPlaying((p) => !p)}>
-            <Icon name={playing ? 'pause' : 'play'} size={16} />{playing ? t.common.pause : t.common.play}
-          </button>
-          <span className="protocol__count num" aria-hidden="true">{String(step + 1).padStart(2, '0')} / {String(steps.length).padStart(2, '0')}</span>
+
+        {/* phones: the lanes run down the page, one row per step */}
+        <div className="railwrap railwrap--v">
+          <div className="railrow railrow--head" aria-hidden="true">
+            <span />
+            <div className="railrow__map railrow__labels">
+              {LANES.map((lane) => <span key={lane} className={`railrow__lane railrow__lane--${lane}`} style={{ left: ROW_X[lane] }}>{laneLabels[lane]}</span>)}
+            </div>
+          </div>
+          <ol>
+            {steps.map(([title, body], i) => (
+              <li key={title} className="railrow">
+                <div className="railrow__text">
+                  <h3><span className="num">{i + 1}</span>{title}</h3>
+                  <p>{body}</p>
+                </div>
+                <RailRow i={i} />
+              </li>
+            ))}
+          </ol>
+          <p className="railrow__key">{t.protocol.app}: {t.protocol.appLayer}</p>
         </div>
-        <ol className="protocol__steps">
-          {steps.map(([title, body], i) => (
-            <li key={title} className={step === i ? 'is-active' : ''} data-reveal style={stagger(i)}>
-              <button type="button" className="protocol__step" aria-pressed={step === i} onClick={() => { setStep(i); setPlaying(false) }}>
-                <span className="protocol__n display">{String(i + 1).padStart(2, '0')}</span>
-                <span className="protocol__t">{title}</span>
-                <span className="protocol__b">{body}</span>
-                {step === i && auto && <span className="protocol__timer" aria-hidden="true" />}
-              </button>
-            </li>
-          ))}
-        </ol>
       </div>
     </section>
   )
@@ -589,14 +710,19 @@ function Footer() {
           <p>{t.footer.disclaimer}</p>
           <p>
             {t.footer.photos}{' '}
-            <a className="text-link" href="https://commons.wikimedia.org/wiki/File:Night_in_Jimma,_Ethiopia_(11394996003).jpg" target="_blank" rel="noreferrer">1</a>{' · '}
-            <a className="text-link" href="https://commons.wikimedia.org/wiki/File:Street_Lights,_Jimma_(11513225634).jpg" target="_blank" rel="noreferrer">2</a>{' · '}
+            <a className="text-link" href="https://commons.wikimedia.org/wiki/File:Street_Lights,_Jimma_(11513225634).jpg" target="_blank" rel="noreferrer">1</a>{' · '}
             <a className="text-link" href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noreferrer">CC BY-SA 2.0</a>
           </p>
           <p>
             {t.footer.photo3}{' '}
-            <a className="text-link" href="https://commons.wikimedia.org/wiki/File:Taxi_Addis_Abeba.JPG" target="_blank" rel="noreferrer">3</a>{' · '}
+            <a className="text-link" href="https://commons.wikimedia.org/wiki/File:Taxi_Addis_Abeba.JPG" target="_blank" rel="noreferrer">2</a>{' · '}
             <a className="text-link" href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a>
+          </p>
+          <p>
+            {t.footer.photo4}{' '}
+            <a className="text-link" href="https://commons.wikimedia.org/wiki/File:%D8%A7%D9%84%D8%B9%D9%85%D9%84%D9%87_91.jpg" target="_blank" rel="noreferrer">3</a>{' · '}
+            <a className="text-link" href="https://commons.wikimedia.org/wiki/File:%D8%A7%D9%84%D8%B9%D9%85%D9%84%D9%87_97.jpg" target="_blank" rel="noreferrer">4</a>{' · '}
+            <a className="text-link" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>
           </p>
         </div>
       </div>
@@ -612,7 +738,7 @@ export function Landing() {
     <>
       <a href="#main" className="skip-link">{t.nav.skip}</a>
       <Nav />
-      <main id="main">
+      <main id="main" className="landing-main">
         <Hero />
         <Statement />
         <HowItWorks />

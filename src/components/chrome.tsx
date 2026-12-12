@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useOnline } from '../lib/online'
 import { LANGS, setLang, useLang, useT, type Lang } from '../i18n'
 import { DICTS } from '../i18n'
 import { Icon } from './Icon'
@@ -141,4 +142,11 @@ export function Sheet({ open, onClose, title, children, variant = 'bottom' }: { 
       </div>
     </dialog>
   )
+}
+
+/** Shown only while the device is offline: says plainly what that means for this screen. */
+export function OfflineNote({ text }: { text: string }) {
+  const online = useOnline()
+  if (online) return null
+  return <p className="note note--offline" role="status"><Icon name="alert" size={16} />{text}</p>
 }

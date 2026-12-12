@@ -39,7 +39,7 @@ async function toConsent(outcome, prefix) {
   }
   if (prefix) await shot(`${prefix}-4-review`)
   // Every money screen says Simulated
-  assert.ok(await page.locator('.actionbar .sim-tag').isVisible(), 'review shows Simulated')
+  await page.locator('.actionbar .sim-tag').waitFor({ state: 'visible', timeout: 3000 }) // review shows Simulated
   await page.getByRole('button', { name: /Continue to Wallet A/ }).click()
   await page.waitForURL(/\/consent$/)
   if (prefix) await shot(`${prefix}-5-consent`)
@@ -96,7 +96,7 @@ await test('pay: decline consent → cancelled', async () => {
   await page.getByRole('button', { name: 'Decline' }).click()
   await page.waitForURL(/\/pay\/result\//)
   await shot('pay-9-cancelled')
-  assert.ok(await page.locator('.badge--cancelled').isVisible())
+  await page.locator('.badge--cancelled').waitFor({ state: 'visible', timeout: 3000 })
 })
 
 await test('pay: delayed confirmation is checked, not charged twice', async () => {
@@ -105,7 +105,7 @@ await test('pay: delayed confirmation is checked, not charged twice', async () =
   await page.locator('.processing__note').waitFor({ timeout: 10000 })
   await shot('pay-10-uncertain')
   await page.waitForURL(/\/pay\/result\//, { timeout: 15000 })
-  assert.ok(await page.locator('.receipt-head').isVisible(), 'resolves to a receipt')
+  await page.locator('.receipt-head').waitFor({ state: 'visible', timeout: 3000 }) // resolves to a receipt
 })
 
 await test('driver: register validates, then shows the QR', async () => {

@@ -1,0 +1,11 @@
+{
+  "appId": "com.sahelyon.taxipay",
+  "appName": "TaxiPay",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true,
+    "allowNavigation": ["*.interledger-test.dev", "192.168.0.168"]
+  },
+  "android": { "allowMixedContent": true }
+}

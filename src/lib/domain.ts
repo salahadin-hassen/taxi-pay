@@ -11,6 +11,7 @@ export type Driver = {
   plate: string
   route?: string
   walletAddress: string // Open Payments wallet address URL
+  fareMinor?: number    // the route's standard fare, set once by the driver: no typing at the roadside
   example: boolean      // true for the built-in example drivers
 }
 
@@ -29,9 +30,13 @@ export type Transaction = {
   status: PaymentStatus
   failureReason?: FailureReason
   createdAt: number
-  simulated: true        // every payment in this prototype is simulated
+  simulated: boolean     // true unless it ran on the Interledger test network
+  live?: LiveRecord      // present for real test-network payments
   example: boolean       // seeded example data, not created by a person in this session
 }
+
+/** A payment that really ran on the Interledger test network (play money). */
+export type LiveRecord = { sid: string; received: string; debited: string; incomingPayment: string; outgoingPayment: string }
 
 export type FailureReason = 'declined' | 'expired' | 'timeout'
 
@@ -52,11 +57,11 @@ export const SENDER_WALLETS: SenderWallet[] = [
 export const EXAMPLE_DRIVERS: Driver[] = [
   {
     id: 'taxi-0142', code: 'TX-0142', name: 'Abebe Kebede', vehicle: 'minibus', plate: '3-A 01422',
-    route: 'Merkato – Jimma University', walletAddress: 'https://wallet.example/taxi-0142', example: true,
+    route: 'Merkato – Jimma University', walletAddress: 'https://wallet.example/taxi-0142', fareMinor: 1500, example: true,
   },
   {
     id: 'taxi-0219', code: 'TX-0219', name: 'Chaltu Gemechu', vehicle: 'bajaj', plate: '3-B 20519',
-    route: 'Hermata – Ajip', walletAddress: 'https://wallet.example/taxi-0219', example: true,
+    route: 'Hermata – Ajip', walletAddress: 'https://wallet.example/taxi-0219', fareMinor: 2000, example: true,
   },
 ]
 

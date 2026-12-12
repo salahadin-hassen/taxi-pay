@@ -52,6 +52,7 @@
 .note { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--r-m); font-size: 14px; line-height: 1.45; }
 .note svg { flex: none; margin-top: 2px; }
 .note--example { background: var(--panel); color: var(--muted); }
+.note--offline { background: var(--pending-wash); color: var(--pending); font-weight: 550; margin-bottom: 12px; }
 .note--error { background: var(--failed-wash); color: var(--failed); font-weight: 550; }
 .note--error:focus-visible { outline-color: var(--failed); }
 
@@ -396,3 +397,21 @@
   .sticker { width: 100mm; max-width: none; }
   .sticker__inner { border-radius: 0; box-shadow: none; width: 100mm; height: 150mm; }
 }
+
+/* passengers stepper: pay for a friend without retyping anything */
+.people { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--rule); }
+.people__label { font-weight: 600; font-size: 15px; }
+.people__stepper { display: inline-flex; align-items: center; gap: 6px; padding: 4px; border-radius: var(--r-pill); background: var(--panel); }
+.people__btn { width: 40px; height: 40px; border-radius: 50%; background: var(--paper); font-size: 20px; line-height: 1; box-shadow: var(--shadow-1); }
+.people__btn:disabled { opacity: 0.4; box-shadow: none; }
+.people__n { min-width: 26px; text-align: center; font-weight: 650; font-size: 17px; }
+.people__total { margin-left: auto; font-weight: 600; }
+
+/* live test-network payments: a distinct tag, never confused with "Simulated" */
+.live-tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: var(--r-pill); font-size: 12px; font-weight: 650; color: var(--success); background: var(--success-wash); border: 1px solid color-mix(in srgb, var(--success) 30%, transparent); }
+.wallet-check { display: flex; align-items: flex-start; gap: 8px; margin: -6px 0 14px; font-size: 13.5px; line-height: 1.45; }
+.wallet-check svg { flex: none; margin-top: 2px; }
+.wallet-check--ok { color: var(--success); }
+.wallet-check--warn { color: var(--pending); }
+.wallet-check--error { color: var(--failed); }
+.wallet-check--busy { color: var(--muted); }

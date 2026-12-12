@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">TaxiPay</string>
+    <string name="title_activity_main">TaxiPay</string>
+    <string name="package_name">com.sahelyon.taxipay</string>
+    <string name="custom_url_scheme">com.sahelyon.taxipay</string>
+</resources>

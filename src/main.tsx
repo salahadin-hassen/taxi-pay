@@ -23,3 +23,11 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+// Offline shell for the installed app (production web only; the native app ships its files inside).
+const native = 'Capacitor' in window
+// The Android app opens straight to paying, like the installed web app does.
+if (native && (location.hash === '' || location.hash === '#/')) location.hash = '#/pay'
+if (import.meta.env.PROD && !native && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}) })
+}

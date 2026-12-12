@@ -7,6 +7,7 @@ import { VerifyPage } from './pages/pay/Verify'
 import { ReviewPage } from './pages/pay/Review'
 import { ConsentPage } from './pages/pay/Consent'
 import { ProcessingPage } from './pages/pay/Processing'
+import { LivePage } from './pages/pay/Live'
 import { ResultPage } from './pages/pay/Result'
 import { DriverHome } from './pages/driver/Home'
 import { RegisterPage } from './pages/driver/Register'
@@ -20,6 +21,7 @@ function Routes() {
   let m: Record<string, string> | null
   if (path === '/') return <Landing />
   if (path === '/pay') return <ScanPage />
+  if ((m = match('/pay/live/:sid', path))) return <LivePage sid={m.sid} />
   if ((m = match('/pay/result/:tx', path))) return <ResultPage txId={m.tx} />
   if ((m = match('/pay/:id/review', path))) return <ReviewPage driverId={m.id} />
   if ((m = match('/pay/:id/consent', path))) return <ConsentPage driverId={m.id} />

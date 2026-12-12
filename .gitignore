@@ -3,3 +3,12 @@ dist
 e2e/screenshots
 *.log
 .DS_Store
+
+# Open Payments server secrets
+server/.env
+server/*.key
+server/*.pem
+
+# Wrangler local state
+.wrangler/
+.dev.vars

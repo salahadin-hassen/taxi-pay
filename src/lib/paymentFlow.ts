@@ -13,6 +13,7 @@ import {
 export type Draft = {
   driverId: string
   fareMinor: number
+  passengers?: number
   walletId: SenderWalletId
   outcome: Outcome
   incoming?: IncomingPayment
