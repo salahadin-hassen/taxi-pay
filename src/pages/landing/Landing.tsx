@@ -668,6 +668,41 @@ function Safety() {
   )
 }
 
+/* ── USSD (planned) ────────────────────────────────────────── */
+// Feature phones and no data: the same fare and the same Open Payments flow,
+// reached by dialling a code. Planned, so the section says so up front.
+function Ussd() {
+  const t = useT()
+  const u = t.ussd
+  const steps: [string, string, string | null, string | null][] = [
+    [u.s1t, u.s1, u.s1in, null], [u.s2t, u.s2, u.s2in, null], [u.s3t, u.s3, u.s3in, null],
+    [u.s4t, u.s4, u.s4in, null], [u.s5t, u.s5, null, u.s5note],
+  ]
+  return (
+    <section id="ussd" className="ussd" aria-labelledby="ussd-title">
+      <div className="wrap ussd__inner">
+        <header className="ussd__head" data-reveal>
+          <span className="ussd__tag">{u.tag}</span>
+          <h2 id="ussd-title" className="display t-d1">{u.title}</h2>
+          <p className="t-lead muted">{u.lead}</p>
+        </header>
+        <ol className="ussd__steps">
+          {steps.map(([title, body, input, note], i) => (
+            <li key={title} className="ussd__step" data-reveal style={stagger(i)}>
+              <p className="ussd__label"><span>{String(i + 1).padStart(2, '0')}</span>{title}</p>
+              <div className="ussd__screen" role="img" aria-label={`${title}: ${body.replace(/\n/g, ', ')}${input ? `, ${input}` : ''}`}>
+                <div className="ussd__text">{body.split('\n').map((line, k) => <span key={k} className={k === 0 ? 'ussd__first' : undefined}>{line}</span>)}</div>
+                {input ? <div className="ussd__input">{input}</div> : <div className="ussd__note">{note}</div>}
+              </div>
+            </li>
+          ))}
+        </ol>
+        <p className="ussd__foot t-caption muted">{u.foot}</p>
+      </div>
+    </section>
+  )
+}
+
 /* ── Closing + footer ────────────────────────────────────── */
 function Closing() {
   const t = useT()
@@ -746,6 +781,7 @@ export function Landing() {
         <Drivers />
         <Protocol />
         <Safety />
+        <Ussd />
         <Closing />
       </main>
       <Footer />

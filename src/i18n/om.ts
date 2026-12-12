@@ -127,6 +127,17 @@ export const om: Dict = {
     st6t: 'Haala',
     st6: 'Webhook bilbila lamaanuu ni haaromsa. Bu’aan yoo ifa hin taane, osoo irra deebi’amee hin yaalamin dura haalli ni mirkanaa’a.',
   },
+  ussd: {
+    title: 'Daataa hin qabduu? Koodii bilbili.',
+    lead: 'Imaltuun hundi bilbila ismaartii ykn daataa hin qabu. Baafatni USSD bilbila kamiinuu kaffaltii walfakkaataa karaa Open Payments sanaan akka kaffalan taasisa; imaltuun ammas waalleetii ofii keessatti mirkaneessa.',
+    tag: 'Karoorfame',
+    s1t: 'Koodii bilbili', s1: 'TaxiPay\n1  Kaffaltii\n2  Afaan', s1in: '1',
+    s2t: 'Koodii taaksii galchi', s2: 'Koodii taaksii\nistiikara irratti', s2in: '0142',
+    s3t: 'Konkolaachisaa mirkaneessi', s3: 'Abebe K.\nTaargaa 3-A 01422\nKaffaltii ETB 15.00\n1 Tole   2 Dhiisi', s3in: '1',
+    s4t: 'Waalleetii keessatti hayyami', s4: 'Waalleetii A\nETB 15.00 kaffali\nAbebe K.f?\nPIN kee galchi', s4in: '••••',
+    s5t: 'Nagahee SMS', s5: 'ETB 15.00 kaffalame\nAbebe K.f\nLakk. TP-3F9A', s5note: 'Imaltuu fi konkolaachisaaf ergame',
+    foot: 'Fakkiiwwanii fi hangi fakkeenya. Karra USSD dhiyeessaa bilbilaa irraa barbaachisa; kaffaltiin mataan isaa hin jijjiiramu.',
+  },
   safety: {
     title: 'Daandiif kan qophaa’e',
     lead: 'Kaffaltiin hundi hayyama kee ifaa barbaada; hayyamni hundis taarifa waliigalameen daangeffama.',

@@ -124,6 +124,17 @@ export const en = {
     st6t: 'Status',
     st6: 'A webhook updates both phones. If the result is uncertain, status is checked before any retry.',
   },
+  ussd: {
+    title: 'No data? Dial a code.',
+    lead: 'Not every rider has a smartphone or mobile data. A USSD menu will let any phone pay the same fare through the same Open Payments flow, and the rider still approves in their own wallet.',
+    tag: 'Planned',
+    s1t: 'Dial the code', s1: 'TaxiPay\n1  Pay a fare\n2  Language', s1in: '1',
+    s2t: 'Enter the taxi code', s2: 'Taxi code\nprinted on the sticker', s2in: '0142',
+    s3t: 'Check the driver', s3: 'Abebe K.\nPlate 3-A 01422\nFare ETB 15.00\n1 OK   2 Cancel', s3in: '1',
+    s4t: 'Approve in your wallet', s4: 'Wallet A\nPay ETB 15.00\nto Abebe K.?\nEnter your PIN', s4in: '••••',
+    s5t: 'SMS receipt', s5: 'Paid ETB 15.00\nto Abebe K.\nRef TP-3F9A', s5note: 'Sent to rider and driver',
+    foot: 'Example screens and amounts. It needs a USSD gateway from a mobile operator; the payment itself does not change.',
+  },
   safety: {
     title: 'Built for the roadside',
     lead: 'Every payment needs your explicit consent, and every permission is limited to the agreed fare.',
