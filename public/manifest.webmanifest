@@ -1,7 +1,7 @@
 {
   "name": "TaxiPay Jimma",
   "short_name": "TaxiPay",
-  "description": "Pay taxi fares from any wallet. Prototype: payments are simulated.",
+  "description": "Pay taxi and bajaj fares wallet to wallet over Open Payments. Prototype: simulated, or live on the Interledger test network with play money.",
   "start_url": "/#/pay",
   "display": "standalone",
   "background_color": "#f4f1eb",

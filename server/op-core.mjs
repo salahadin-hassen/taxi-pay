@@ -123,7 +123,8 @@ export function createOp(cfg) {
       access_token: {
         access: [{
           type: 'outgoing-payment', actions: ['create', 'read'], identifier: sender.id,
-          limits: { debitAmount: quote.debitAmount, receiveAmount: quote.receiveAmount },
+          // The auth server accepts one limit: cap what leaves the passenger's wallet at the quoted amount.
+          limits: { debitAmount: quote.debitAmount },
         }],
       },
       interact: { start: ['redirect'], finish: { method: 'redirect', uri: finishUrl(s.id), nonce: s.nonce } },

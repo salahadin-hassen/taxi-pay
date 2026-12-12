@@ -3,25 +3,50 @@
   "name": "taxipay-jimma",
   "main": "worker/index.mjs",
   "compatibility_date": "2026-11-01",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": [
+      "/api/*"
+    ]
   },
   "durable_objects": {
-    "bindings": [{ "name": "PAYMENT_SESSIONS", "class_name": "PaymentSession" }]
+    "bindings": [
+      {
+        "name": "PAYMENT_SESSIONS",
+        "class_name": "PaymentSession"
+      }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PaymentSession"] }],
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "PaymentSession"
+      ]
+    }
+  ],
   "vars": {
-    "ALLOWED_RETURN": "https://localhost/"
+    "ALLOWED_RETURN": "https://localhost/",
+    "OP_CLIENT_WALLET_ADDRESS": "https://ilp.interledger-test.dev/7b790d88",
+    "OP_KEY_ID": "220d6e2f-0898-4c54-9df6-de5b492d27e2",
+    "OP_DEMO_DRIVER_WALLET": "https://ilp.interledger-test.dev/taxipay-jimma-driver",
+    "OP_DEMO_PASSENGER_WALLET": "https://ilp.interledger-test.dev/taxipay-jimma-rider"
   },
   "routes": [
-    { "pattern": "taxipay.sahelyon.com", "custom_domain": true }
+    {
+      "pattern": "taxipay.sahelyon.com",
+      "custom_domain": true
+    }
   ],
   "workers_dev": false,
-  "observability": { "enabled": true },
+  "observability": {
+    "enabled": true
+  },
   "build": {
     "command": "npm run build"
   }

@@ -12,3 +12,6 @@ server/*.pem
 # Wrangler local state
 .wrangler/
 .dev.vars
+
+# LibreOffice lock files
+.~lock.*#
