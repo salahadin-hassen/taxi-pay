@@ -13,7 +13,8 @@
     "shots": "node e2e/shots.mjs",
     "flows": "node e2e/flows.mjs",
     "op": "node --env-file=server/.env server/op-server.mjs",
-    "android": "npm run build && npx cap sync android && cd android && ./gradlew assembleDebug"
+    "android": "npm run build && npx cap sync android && cd android && ./gradlew assembleDebug",
+    "deploy:pages": "npm run build && rm -rf .pages-dist && cp -r dist .pages-dist && cp pages/_worker.js .pages-dist/ && npx wrangler pages deploy .pages-dist --project-name taxipay-jimma --branch main --commit-dirty=true"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.4",

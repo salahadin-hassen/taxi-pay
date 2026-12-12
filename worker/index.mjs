@@ -1,7 +1,8 @@
 // TaxiPay Worker: serves the built app and runs the Open Payments API at /api/op/*.
 //
 // Configuration (Cloudflare dashboard or wrangler):
-//   vars:    OP_CLIENT_WALLET_ADDRESS, OP_KEY_ID, OP_DEMO_DRIVER_WALLET, OP_DEMO_PASSENGER_WALLET, ALLOWED_RETURN
+//   vars:    OP_CLIENT_WALLET_ADDRESS, OP_KEY_ID, OP_DEMO_DRIVER_WALLET, OP_DEMO_PASSENGER_WALLET, ALLOWED_RETURN,
+//            PROXY_ORIGINS (front doors such as the Pages site, see pages/_worker.js)
 //   secret:  OP_PRIVATE_KEY   (the Ed25519 PEM: `npx wrangler secret put OP_PRIVATE_KEY < private.key`)
 // Without them the API still answers health and public wallet lookups; payments stay off.
 import { DurableObject } from 'cloudflare:workers'
@@ -48,8 +49,11 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url)
     if (url.pathname.startsWith('/api/op/')) {
+      // A listed front door (the Pages site) may say which public address the passenger is on.
+      const fwd = request.headers.get('x-taxipay-origin')
+      const origin = fwd && (env.PROXY_ORIGINS ?? '').split(',').includes(fwd) ? fwd : url.origin
       return handle(opFor(env), storeFor(env), request, {
-        publicUrl: url.origin, appUrl: url.origin, allowedReturn: env.ALLOWED_RETURN ?? '',
+        publicUrl: origin, appUrl: origin, allowedReturn: env.ALLOWED_RETURN ?? '',
         log: (m, e) => console.error(m, e?.stack ?? e),
       })
     }

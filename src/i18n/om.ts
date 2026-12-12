@@ -138,8 +138,8 @@ export const om: Dict = {
     r3: 'Bu’aan yoo ifa hin taane, TaxiPay osoo irra deebi’uu si hin hayyamin dura haala ni mirkaneessa.',
     r4t: 'Maxxansa jijjiirame',
     r4: 'Maqaan fi taargaan konkolaachisaa bilbila kee irratti mul’atu. Maxxansi tuqamuu isaa agarsiisu yaalii jalqabaatiif karoorfameera.',
-    r5t: 'Sigginaala laafaa',
-    r5: 'Mirkaneessi SMS konkolaachiftootaaf itti aansee karoorfameera. Maallaqni callaa ammas ni jira.',
+    r5t: 'Sigginaalii ykn daataa hin qabu',
+    r5: 'Dhiyootti: bilbila kamiinuu daataa malee USSD dhaan kaffaluu. Koodii TaxiPay bilbiliitii koodii taaksii istiikara irra jiru galchi. Mirkaneessi SMS konkolaachiftootaaf karoorfameera, maallaqni callaa ammas ni jira.',
   },
   closing: {
     titleA: 'Taarifa kee.',
@@ -150,7 +150,7 @@ export const om: Dict = {
   },
   footer: {
     team: 'Garee 6 · Haakaatoonii Open Payments Yuunivarsiitii Jimmaa',
-    disclaimer: 'Fakkii jalqabaa (prototype). Kaffaltiin hundi fakkeessa; dhiyeessaan waalleetii tokkollee hin walqabanne. Maqaan, taargaan, teessoon waalleetii fi hangi fakkeenya.',
+    disclaimer: 'Fakkii jalqabaa (prototype). Kaffaltiin fakkeessa, ykn neetwoorkii qorannoo Interledger irratti maallaqa taphaan ni hojjeta. Maqaan, taargaan, teessoon waalleetii fi hangi fakkeenya.',
     photos: 'Fakkii jalqabaa: AI’n uumame. Suuraa: “Street Lights, Jimma”, Rod Waddington, Wikimedia Commons irraa, CC BY-SA 2.0. Halluun sirreeffamee fi muramee.',
     photo3: '“Taxi Addis Abeba”, Vob08, Wikimedia Commons irraa, CC BY-SA 3.0. Taargaan dhokfamee, halluun sirreeffamee fi muramee.',
     photo4: "Callaa qarshii kudhanii (fuula duraa fi duubaa), أشرف اليماني, Wikimedia Commons irraa, CC BY-SA 4.0. Muramee bakka dukkanaa'aa irratti qindaa'e.",
@@ -174,7 +174,7 @@ export const om: Dict = {
     standard: 'Taarifa idilee karaa kanaa',
     people: 'Imaltoota',
     total: 'Waliigala',
-    offline: 'Interneetii hin qabdu. Homtuu hin kaffalamne. Callaan kaffali, ykn yeroo sigiinaalii argattu irra deebi’ii yaali.',
+    offline: 'Interneetii hin qabdu. Homtuu hin kaffalamne. Callaan kaffali, ykn yeroo sigiinaalii argattu irra deebi’ii yaali. Dhiyootti: daataa malee, bilbila kamiinuu koodii USSD TaxiPay bilbiluun koodii taaksii galchi.',
     title: 'Taaksii ilaali',
     match: 'Taargaan taaksii ati keessa jirtu waliin wal fakkaataa?',
     fare: 'Taarifa waliigalame',

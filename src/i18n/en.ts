@@ -135,8 +135,8 @@ export const en = {
     r3: 'If a result is unclear, TaxiPay checks the status before it lets you retry.',
     r4t: 'Swapped stickers',
     r4: 'The driver’s name and plate show on your phone. Tamper-evident stickers are planned for the pilot.',
-    r5t: 'Weak signal',
-    r5: 'SMS confirmation for drivers is planned next. Cash stays available.',
+    r5t: 'No signal or no data',
+    r5: 'Coming soon: pay by USSD from any phone, no data needed. Dial the TaxiPay code and enter the taxi code from the sticker. SMS confirmation for drivers is planned too, and cash stays available.',
   },
   closing: {
     titleA: 'Your fare.',
@@ -147,7 +147,7 @@ export const en = {
   },
   footer: {
     team: 'Group 6 · Jimma University Open Payments Hackathon',
-    disclaimer: 'Prototype. Every payment is simulated and no wallet provider is connected. Names, plates, wallet addresses and amounts are examples.',
+    disclaimer: 'Prototype. Payments are simulated, or run live on the Interledger test network with play money. Names, plates, wallet addresses and amounts are examples.',
     photos: 'Opening image: AI-generated illustration. Photo: “Street Lights, Jimma” by Rod Waddington, via Wikimedia Commons, CC BY-SA 2.0. Colour graded and cropped.',
     photo3: '“Taxi Addis Abeba” by Vob08, via Wikimedia Commons, CC BY-SA 3.0. Number plate blurred, colour graded and cropped.',
     photo4: 'Ten-birr note, front and back, by أشرف اليماني, via Wikimedia Commons, CC BY-SA 4.0. Cropped and arranged on a dark background.',
@@ -171,7 +171,7 @@ export const en = {
     standard: 'Standard fare for this route',
     people: 'Passengers',
     total: 'Total',
-    offline: 'You’re offline. Nothing has been paid. Pay cash, or try again when you have signal.',
+    offline: 'You’re offline. Nothing has been paid. Pay cash, or try again when you have signal. Coming soon: no data needed, dial the TaxiPay USSD code from any phone and enter the taxi code.',
     title: 'Check the taxi',
     match: 'Does the plate match the taxi you’re in?',
     fare: 'Agreed fare',

@@ -24,6 +24,7 @@
   "ignorePatterns": [
     ".wrangler/**",
     "dist/**",
-    "android/**"
+    "android/**",
+    ".pages-dist/**"
   ]
 }
