@@ -30,15 +30,20 @@ export async function publishDriver(d: Driver): Promise<PublishResult> {
 export async function lookupDriver(query: string): Promise<Driver | null> {
   const q = query.trim()
   if (!/^(taxi-|tx-?)?\d{4}[a-z]?$/i.test(q)) return null
-  try {
-    const res = await fetch(`${BASE}/api/drivers/${encodeURIComponent(q)}`)
-    if (!res.ok) return null
-    const d = (await res.json()) as Driver
-    rememberDriver({ ...d, example: false })
-    return d
-  } catch {
-    return null
+  // Venue Wi-Fi drops requests: try three times before saying the taxi doesn't exist.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = await fetch(`${BASE}/api/drivers/${encodeURIComponent(q)}`, { cache: 'no-store' })
+      if (res.status === 404) return null
+      if (res.ok) {
+        const d = (await res.json()) as Driver
+        rememberDriver({ ...d, example: false })
+        return d
+      }
+    } catch { /* network: retry */ }
+    await new Promise((r) => setTimeout(r, 500 * (attempt + 1)))
   }
+  return null
 }
 
 /** Publish the drivers registered on this device, so stickers printed before the directory existed work too. */

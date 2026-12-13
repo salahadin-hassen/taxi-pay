@@ -42,7 +42,11 @@ export function ScanPage() {
   const start = async () => {
     setError(null)
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false })
+      // Full HD with continuous focus: a dense or creased code needs the pixels.
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: 'continuous' } as MediaTrackConstraintSet] },
+        audio: false,
+      }).catch(() => navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }))
       streamRef.current = stream
       setCamera('on')
       const v = videoRef.current!
@@ -66,7 +70,7 @@ export function ScanPage() {
       } catch {
         /* frame not ready */
       }
-      setTimeout(tick, 280)
+      setTimeout(tick, 120)
     }
     tick()
     return () => { alive = false }
