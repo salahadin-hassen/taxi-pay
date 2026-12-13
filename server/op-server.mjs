@@ -5,6 +5,7 @@
 import { createServer } from 'node:http'
 import { readFileSync } from 'node:fs'
 import { createOp, handle } from './op-core.mjs'
+import { handleDrivers } from './registry.mjs'
 
 const PORT = Number(process.env.PORT ?? 8790)
 const APP_URL = (process.env.APP_URL ?? 'http://localhost:5173').replace(/\/$/, '')
@@ -34,6 +35,10 @@ const store = {
   },
 }
 
+/** The driver directory, in memory like the sessions. */
+const directoryMap = new Map()
+const directory = { get: async (id) => directoryMap.get(id), put: async (d) => void directoryMap.set(d.id, d) }
+
 /** New payments per client address: 20 a minute, like the Worker's rate limit. */
 const starts = new Map()
 const allowStart = (ip) => {
@@ -52,7 +57,8 @@ createServer(async (req, res) => {
     body = Buffer.concat(chunks)
   }
   const request = new Request(new URL(req.url, PUBLIC_URL), { method: req.method, headers: req.headers, body })
-  const response = await handle(op, store, request, {
+  const drivers = new URL(request.url).pathname.startsWith('/api/drivers')
+  const response = drivers ? await handleDrivers(directory, request) : await handle(op, store, request, {
     publicUrl: PUBLIC_URL, appUrl: APP_URL, allowedReturn: process.env.ALLOWED_RETURN,
     log: (m, e) => console.error(m, e), allowStart: async () => allowStart(req.socket.remoteAddress ?? 'unknown'),
   })

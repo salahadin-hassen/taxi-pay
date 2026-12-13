@@ -9,11 +9,12 @@ import { EXAMPLE_DRIVERS, type Driver, type Transaction } from './domain'
 export type State = {
   driverId: string | null      // the driver signed in on this device
   registered: Driver[]          // drivers registered on this device
+  known: Driver[]               // drivers looked up in the shared directory (registered on other devices)
   transactions: Transaction[]
 }
 
 const KEY = 'taxipay:v1'
-const empty: State = { driverId: null, registered: [], transactions: [] }
+const empty: State = { driverId: null, registered: [], known: [], transactions: [] }
 
 function load(): State {
   if (typeof localStorage === 'undefined') return empty
@@ -64,7 +65,7 @@ export function useAppState(): State {
 
 /* ── Queries ─────────────────────────────────────────────── */
 
-export const allDrivers = (s: State): Driver[] => [...s.registered, ...EXAMPLE_DRIVERS]
+export const allDrivers = (s: State): Driver[] => [...s.registered, ...EXAMPLE_DRIVERS, ...s.known.filter((k) => !s.registered.some((r) => r.id === k.id))]
 
 export function findDriver(s: State, query: string): Driver | undefined {
   const q = query.trim().toLowerCase()
@@ -94,6 +95,11 @@ export function signInAsExample(driverId: string, seed: Transaction[]) {
 
 export function signOut() {
   setState((s) => ({ ...s, driverId: null }))
+}
+
+/** Keep a driver from the shared directory on this device, so it also works offline later. */
+export function rememberDriver(d: Driver) {
+  setState((s) => ({ ...s, known: [d, ...s.known.filter((k) => k.id !== d.id)].slice(0, 50) }))
 }
 
 export function upsertTransaction(tx: Transaction) {

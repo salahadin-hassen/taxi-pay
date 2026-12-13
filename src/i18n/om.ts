@@ -184,6 +184,7 @@ export const om: Dict = {
     ussdSub: 'Fakkeenya baafata koodii bilbilamu karoorfame',
   },
   verify: {
+    finding: 'Taaksii barbaadaa jira…',
     standardHint: 'Konkolaachisaan karaa kanaaf qindeesse. Taarifa biraa yoo walii galtan qofa jijjiiri.',
     standard: 'Taarifa idilee karaa kanaa',
     people: 'Imaltoota',

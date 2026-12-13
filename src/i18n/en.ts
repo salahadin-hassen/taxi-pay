@@ -181,6 +181,7 @@ export const en = {
     ussdSub: 'Preview of the planned dial-a-code menu',
   },
   verify: {
+    finding: 'Finding the taxi…',
     standardHint: 'Set by the driver for this route. Change it only if you agreed a different fare.',
     standard: 'Standard fare for this route',
     people: 'Passengers',

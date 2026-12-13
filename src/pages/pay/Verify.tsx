@@ -1,8 +1,10 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useT } from '../../i18n'
 import { formatEtb, formatValue, parseEtb } from '../../lib/money'
 import { navigate } from '../../lib/router'
 import { allDrivers, useAppState } from '../../lib/store'
+import { lookupDriver } from '../../lib/directory'
+import type { Driver } from '../../lib/domain'
 import { setDraft } from '../../lib/paymentFlow'
 import { ActionBar, AppBar, AppScreen, OfflineNote } from '../../components/chrome'
 import { Icon } from '../../components/Icon'
@@ -14,17 +16,39 @@ const QUICK = [1000, 1500, 2000, 2500, 3000]
 const MIN = 100
 const MAX = 500_000
 
+/**
+ * A taxi this phone has never seen (a sticker printed on someone else's phone)
+ * is looked up in the shared directory first, then kept for offline use.
+ */
 export function VerifyPage({ driverId, presetMinor }: { driverId: string; presetMinor?: number }) {
   const t = useT()
   const state = useAppState()
   const driver = useMemo(() => allDrivers(state).find((d) => d.id === driverId), [state, driverId])
+  const [missing, setMissing] = useState<string | null>(null)
+  useEffect(() => {
+    if (driver) return
+    let on = true
+    lookupDriver(driverId).then((d) => { if (on && !d) setMissing(driverId) })
+    return () => { on = false }
+  }, [driver, driverId])
+
+  if (driver) return <VerifyForm key={driver.id} driver={driver} presetMinor={presetMinor} />
+  if (missing === driverId) return <NotFound />
+  return (
+    <AppScreen>
+      <AppBar back="/pay" title={t.verify.title} />
+      <div className="screen"><div className="screen__body empty" role="status" aria-busy="true"><span className="pulse" aria-hidden="true" /><p className="muted">{t.verify.finding}</p></div></div>
+    </AppScreen>
+  )
+}
+
+function VerifyForm({ driver, presetMinor }: { driver: Driver; presetMinor?: number }) {
+  const t = useT()
   // The fare comes from the sticker link or the driver's standard route fare: nobody types it at the roadside.
   const initial = presetMinor ?? driver?.fareMinor
   const [raw, setRaw] = useState(initial ? formatValue(initial).replace(/,/g, '') : '')
   const [people, setPeople] = useState(1)
   const [touched, setTouched] = useState(false)
-
-  if (!driver) return <NotFound />
 
   const minor = parseEtb(raw)
   const valid = minor !== null && minor >= MIN && minor <= MAX

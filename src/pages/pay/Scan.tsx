@@ -4,6 +4,7 @@ import { EXAMPLE_DRIVERS } from '../../lib/domain'
 import { Link, navigate } from '../../lib/router'
 import { parseScanned } from '../../lib/qr'
 import { findDriver, getState } from '../../lib/store'
+import { lookupDriver } from '../../lib/directory'
 import { AppBar, AppScreen } from '../../components/chrome'
 import { Icon } from '../../components/Icon'
 import { Button, ExampleTag, Plate } from '../../components/ui'
@@ -23,13 +24,12 @@ export function ScanPage() {
 
   const go = (value: string) => {
     const parsed = parseScanned(value)
-    const driver = parsed && findDriver(getState(), parsed.driverQuery)
-    if (!driver) {
-      setError(t.scan.notFound)
-      return false
-    }
-    stop()
-    navigate(`/pay/${driver.id}${parsed.fareMinor ? `?amount=${parsed.fareMinor}` : ''}`)
+    if (!parsed) { setError(t.scan.notFound); return false }
+    const open = (id: string) => { stop(); navigate(`/pay/${id}${parsed.fareMinor ? `?amount=${parsed.fareMinor}` : ''}`) }
+    const driver = findDriver(getState(), parsed.driverQuery)
+    if (driver) { open(driver.id); return true }
+    // Not on this phone: a taxi registered on another phone, from the shared directory.
+    lookupDriver(parsed.driverQuery).then((d) => { if (d) open(d.id); else { stop(); setError(t.scan.notFound) } })
     return true
   }
 

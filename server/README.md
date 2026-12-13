@@ -80,7 +80,16 @@ progress.
 - **No self-payment.** The passenger and driver wallets must differ.
 - Sessions expire an hour after their last change, and incoming payments after 10 minutes.
 
-`npm test` covers the session and return-address rules (`server/__tests__`).
+### Driver directory
+
+`server/registry.mjs` (`/api/drivers`) holds each registered taxi's public card: name, plate, vehicle,
+route, standard fare and wallet address, never the phone number. Registering publishes it, and the app
+republishes this phone's taxis whenever it opens, so a sticker printed on one phone works when any
+passenger scans it or types its code (app or USSD). A taxi code belongs to the first wallet that
+publishes it; another wallet gets the next letter (TX-0142B). Stored in a Durable Object in production,
+in memory locally.
+
+`npm test` covers the session, return-address and directory rules (`server/__tests__`).
 
 ## On phones
 

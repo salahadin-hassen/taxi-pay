@@ -9,6 +9,7 @@
 // Without them the API still answers health and public wallet lookups; payments stay off.
 import { DurableObject } from 'cloudflare:workers'
 import { createOp, handle } from '../server/op-core.mjs'
+import { handleDrivers } from '../server/registry.mjs'
 
 const SESSION_TTL_MS = 60 * 60_000
 
@@ -31,6 +32,16 @@ export class PaymentSession extends DurableObject {
   }
   async alarm() {
     await this.ctx.storage.deleteAll()
+  }
+}
+
+/** The driver directory: one instance, one key per taxi id. */
+export class DriverDirectory extends DurableObject {
+  async read(id) {
+    return (await this.ctx.storage.get(`d:${id}`)) ?? null
+  }
+  async write(d) {
+    await this.ctx.storage.put(`d:${d.id}`, d)
   }
 }
 
@@ -61,14 +72,22 @@ const storeFor = (env) => ({
 export default {
   async fetch(request, env) {
     const url = new URL(request.url)
+    const ip = request.headers.get('cf-connecting-ip') || 'unknown'
+    if (url.pathname === '/api/drivers' || url.pathname.startsWith('/api/drivers/')) {
+      const dir = env.DRIVER_DIRECTORY.get(env.DRIVER_DIRECTORY.idFromName('directory'))
+      const fwdIp = (env.PROXY_ORIGINS ?? '').split(',').includes(request.headers.get('x-taxipay-origin') ?? '') && request.headers.get('x-taxipay-client-ip')
+      return handleDrivers({ get: (id) => dir.read(id), put: (d) => dir.write(d) }, request, {
+        allowPublish: async () => !env.START_LIMIT || (await env.START_LIMIT.limit({ key: `driver:${fwdIp || ip}` })).success,
+      })
+    }
     if (url.pathname.startsWith('/api/op/')) {
       // A listed front door (the Pages site) may say which public address the passenger is on.
       const fwd = request.headers.get('x-taxipay-origin')
       const proxied = Boolean(fwd && (env.PROXY_ORIGINS ?? '').split(',').includes(fwd))
       const origin = proxied ? fwd : url.origin
       // Rate limit new payments per client address (the front door passes the rider's own).
-      const ip = (proxied && request.headers.get('x-taxipay-client-ip')) || request.headers.get('cf-connecting-ip') || 'unknown'
-      const allowStart = async () => !env.START_LIMIT || (await env.START_LIMIT.limit({ key: `start:${ip}` })).success
+      const client = (proxied && request.headers.get('x-taxipay-client-ip')) || ip
+      const allowStart = async () => !env.START_LIMIT || (await env.START_LIMIT.limit({ key: `start:${client}` })).success
       return handle(opFor(env), storeFor(env), request, {
         publicUrl: origin, appUrl: origin, allowedReturn: env.ALLOWED_RETURN ?? '',
         log: (m, e) => console.error(m, e?.stack ?? e), allowStart,

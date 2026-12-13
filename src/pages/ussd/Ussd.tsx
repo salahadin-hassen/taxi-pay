@@ -5,8 +5,9 @@ import { formatEtb } from '../../lib/money'
 import { newRef } from '../../lib/paymentFlow'
 import { Link } from '../../lib/router'
 import { allDrivers, upsertTransaction, useAppState } from '../../lib/store'
-import { USSD_CODE, USSD_TIMEOUT_MS, ussdCancel, ussdDebit, ussdDial, ussdReply, ussdWallet, type UssdState } from '../../lib/ussd'
+import { findByTaxiCode, USSD_CODE, USSD_TIMEOUT_MS, ussdCancel, ussdDebit, ussdDial, ussdReply, ussdWallet, type UssdState } from '../../lib/ussd'
 import { LangMenu } from '../../components/chrome'
+import { lookupDriver } from '../../lib/directory'
 import { Icon } from '../../components/Icon'
 import { SimulatedTag } from '../../components/ui'
 
@@ -107,9 +108,15 @@ export function UssdPage() {
     else roundTrip(() => setDialog({ kind: 'message', text: fmt(r.kind === 'call' ? u.notCall : u.unknownCode, { code: USSD_CODE }) }))
   }
 
-  const send = (e?: FormEvent) => {
+  const send = async (e?: FormEvent) => {
     e?.preventDefault()
-    const { state: next, effect } = ussdReply(s, reply, drivers)
+    // A taxi registered on another phone: look it up in the shared directory first.
+    let known = drivers
+    if (s.screen === 'code' && reply.trim() && !findByTaxiCode(drivers, reply)) {
+      const found = await lookupDriver(reply.replace(/\D/g, ''))
+      if (found) known = [...drivers, found]
+    }
+    const { state: next, effect } = ussdReply(s, reply, known)
     if (effect?.type === 'lang') setLang(effect.lang)
     if (next.screen === 'ended') { close(); return }
     if (next.error) { setS(next); setReply(''); return } // a typo is answered at once, like on a phone

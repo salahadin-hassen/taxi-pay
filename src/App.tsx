@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { match, useRoute, useScrollTopOnRoute } from './lib/router'
 import { Toaster } from './components/chrome'
+import { syncRegistered } from './lib/directory'
 import { Landing } from './pages/landing/Landing'
 import { ScanPage } from './pages/pay/Scan'
 import { VerifyPage } from './pages/pay/Verify'
@@ -50,6 +51,8 @@ const TITLES: [RegExp, string][] = [
 export default function App() {
   const { path } = useRoute()
   useScrollTopOnRoute(path)
+  // Taxis registered on this phone go into the shared directory, so their stickers work on every phone.
+  useEffect(() => { void syncRegistered() }, [])
   useEffect(() => {
     document.title = TITLES.find(([re]) => re.test(path))?.[1] ?? 'TaxiPay Jimma: pay the fare, not in change'
   }, [path])

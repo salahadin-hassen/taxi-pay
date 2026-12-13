@@ -19,6 +19,10 @@
       {
         "name": "PAYMENT_SESSIONS",
         "class_name": "PaymentSession"
+      },
+      {
+        "name": "DRIVER_DIRECTORY",
+        "class_name": "DriverDirectory"
       }
     ]
   },
@@ -27,6 +31,12 @@
       "tag": "v1",
       "new_sqlite_classes": [
         "PaymentSession"
+      ]
+    },
+    {
+      "tag": "v2",
+      "new_sqlite_classes": [
+        "DriverDirectory"
       ]
     }
   ],

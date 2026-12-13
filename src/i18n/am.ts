@@ -184,6 +184,7 @@ export const am: Dict = {
     ussdSub: 'የታቀደው በኮድ የሚደወል ምናሌ ቅድመ እይታ',
   },
   verify: {
+    finding: 'ታክሲውን በመፈለግ ላይ…',
     standardHint: 'ሾፌሩ ለዚህ መስመር ያስቀመጠው። የተለየ ታሪፍ ከተስማሙ ብቻ ይቀይሩት።',
     standard: 'የዚህ መስመር መደበኛ ታሪፍ',
     people: 'ተሳፋሪዎች',

@@ -5,6 +5,7 @@ import { navigate } from '../../lib/router'
 import { parseEtb } from '../../lib/money'
 import { getHealth, resolveWallet } from '../../lib/live'
 import { allDrivers, getState, registerDriver } from '../../lib/store'
+import { publishDriver } from '../../lib/directory'
 import { ActionBar, AppBar, AppScreen, toast } from '../../components/chrome'
 import { Icon } from '../../components/Icon'
 import { Button, Checkbox, Segmented, TextField } from '../../components/ui'
@@ -36,6 +37,7 @@ export function RegisterPage() {
   }
   const [errors, setErrors] = useState<Errors>({})
   const [submitted, setSubmitted] = useState(false)
+  const [publishing, setPublishing] = useState(false)
   const summaryRef = useRef<HTMLDivElement>(null)
 
   const validate = (v: Form): Errors => {
@@ -54,7 +56,7 @@ export function RegisterPage() {
     if (submitted) setErrors(validate(next))
   }
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
     setSubmitted(true)
     const errs = validate(f)
@@ -65,18 +67,29 @@ export function RegisterPage() {
     }
     const plate = f.plate.trim().toUpperCase()
     const others = allDrivers(getState()).filter((d) => d.example || d.plate !== plate)
-    const { id, code } = taxiIdFromPlate(plate, others.map((d) => d.id))
-    registerDriver({
-      id, code,
-      name: f.name.trim(),
-      phone: f.phone.replace(/[\s-]/g, ''),
-      vehicle: f.vehicle,
-      plate,
-      route: f.route.trim() || undefined,
-      fareMinor: parseEtb(f.fare) ?? undefined,
-      walletAddress: normaliseWalletAddress(f.wallet)!,
-      example: false,
-    })
+    const taken = others.map((d) => d.id)
+    setPublishing(true)
+    // Publish to the shared directory so any passenger's phone can find this taxi.
+    // A code another wallet already holds gets the next letter (TX-0142B). Offline: keep it on this phone and publish later.
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const { id, code } = taxiIdFromPlate(plate, taken)
+      const driver = {
+        id, code,
+        name: f.name.trim(),
+        phone: f.phone.replace(/[\s-]/g, ''),
+        vehicle: f.vehicle,
+        plate,
+        route: f.route.trim() || undefined,
+        fareMinor: parseEtb(f.fare) ?? undefined,
+        walletAddress: normaliseWalletAddress(f.wallet)!,
+        example: false,
+      }
+      const result = await publishDriver(driver)
+      if (result === 'taken') { taken.push(id); continue }
+      registerDriver(driver)
+      break
+    }
+    setPublishing(false)
     toast(t.qr.title, 'success')
     navigate('/driver/qr')
   }
@@ -123,7 +136,7 @@ export function RegisterPage() {
           </fieldset>
         </div>
         <ActionBar>
-          <Button type="submit" block arrow>{t.register.submit}</Button>
+          <Button type="submit" block arrow loading={publishing} disabled={publishing}>{t.register.submit}</Button>
         </ActionBar>
       </form>
     </AppScreen>
