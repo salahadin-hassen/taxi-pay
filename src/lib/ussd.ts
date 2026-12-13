@@ -33,6 +33,30 @@ export const USSD_TIMEOUT_MS = 90_000
 export const FINISHED: UssdScreen[] = ['idle', 'paid', 'ended', 'declined', 'timeout']
 
 const digits = (s: string) => s.replace(/\D/g, '')
+
+/**
+ * Example short code for the preview: *8294# spells *TAXI# on a keypad. The real
+ * code is assigned by the mobile operator. `*8294*0142#` jumps straight to taxi 0142,
+ * as operator USSD menus allow.
+ */
+export const USSD_CODE = '*8294#'
+
+export type DialResult =
+  | { kind: 'empty' }
+  | { kind: 'call' }          // a phone number: not part of the preview
+  | { kind: 'unknown' }       // some other USSD code
+  | { kind: 'session'; state: UssdState }
+
+/** What happens when the rider presses the call button. */
+export function ussdDial(raw: string, drivers: Driver[]): DialResult {
+  const v = raw.replace(/\s/g, '')
+  if (!v) return { kind: 'empty' }
+  if (v === USSD_CODE) return { kind: 'session', state: { screen: 'menu' } }
+  const quick = /^\*8294\*(\d{1,6})#$/.exec(v)
+  if (quick) return { kind: 'session', state: ussdReply({ screen: 'code' }, quick[1], drivers).state }
+  if (/^\*[\d*]*#$/.test(v)) return { kind: 'unknown' }
+  return { kind: 'call' }
+}
 /** "0142" finds TX-0142: riders type only the digits on the sticker. */
 export const findByTaxiCode = (drivers: Driver[], input: string) => {
   const d = digits(input)
@@ -94,5 +118,5 @@ export function ussdReply(s: UssdState, raw: string, drivers: Driver[]): { state
   }
 }
 
-/** The rider hangs up, or declines on the wallet's own screen. */
+/** The rider presses Cancel. On the wallet's PIN screen that is a decline, which the rider is told about. */
 export const ussdCancel = (s: UssdState): UssdState => ({ screen: s.screen === 'pin' ? 'declined' : 'ended' })

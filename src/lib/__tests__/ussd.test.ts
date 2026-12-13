@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { EXAMPLE_DRIVERS, type Driver } from '../domain'
-import { findByTaxiCode, USSD_IDLE, ussdCancel, ussdDebit, ussdReply, type UssdState } from '../ussd'
+import { findByTaxiCode, USSD_IDLE, ussdCancel, ussdDebit, ussdDial, ussdReply, type UssdState } from '../ussd'
 
 const noFare: Driver = { ...EXAMPLE_DRIVERS[0], id: 'taxi-0777', code: 'TX-0777', fareMinor: undefined, example: false }
 const drivers = [...EXAMPLE_DRIVERS, noFare]
@@ -68,5 +68,20 @@ describe('USSD menu', () => {
 
   it('rejects a choice that is not on the menu', () => {
     expect(run('7').s).toMatchObject({ screen: 'menu', error: 'choose' })
+  })
+})
+
+describe('dialling', () => {
+  it('opens the menu for the TaxiPay code', () => {
+    expect(ussdDial('*8294#', drivers)).toEqual({ kind: 'session', state: { screen: 'menu' } })
+  })
+  it('jumps to the driver check with a taxi code in the dial string', () => {
+    expect(ussdDial('*8294*0142#', drivers)).toMatchObject({ kind: 'session', state: { screen: 'confirm', driverId: 'taxi-0142' } })
+    expect(ussdDial('*8294*9999#', drivers)).toMatchObject({ kind: 'session', state: { screen: 'code', error: 'noTaxi' } })
+  })
+  it('tells other codes and phone numbers apart', () => {
+    expect(ussdDial('*123#', drivers).kind).toBe('unknown')
+    expect(ussdDial('0911', drivers).kind).toBe('call')
+    expect(ussdDial(' ', drivers).kind).toBe('empty')
   })
 })

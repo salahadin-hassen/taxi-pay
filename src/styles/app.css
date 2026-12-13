@@ -416,44 +416,135 @@
 .wallet-check--error { color: var(--failed); }
 .wallet-check--busy { color: var(--muted); }
 
-/* ── USSD preview (planned channel, simulated) ───────────── */
-.ussd-sim { gap: var(--s-5); }
-.ussd-sim__intro { display: flex; flex-direction: column; gap: 10px; }
-.ussd-sim__intro p { margin: 0; }
-.ussd-sim__tags { display: flex; align-items: center; gap: 8px; }
-.ussd-sim__tag { font-size: 12px; font-weight: 600; padding: 3px 11px; border-radius: var(--r-pill); border: 1px solid var(--ink); }
-.ussd-sim__phone { display: flex; flex-direction: column; gap: 14px; }
-.ussd-sim__screen {
-  display: flex; flex-direction: column; gap: 14px; min-height: 292px; padding: 22px;
-  border-radius: var(--r-l); background: var(--night); color: #fff;
-  font-family: var(--font-mono); font-size: 15px; line-height: 1.6;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+/* ── USSD preview: a phone on a dark stage (planned channel, simulated) ── */
+.ud { min-height: 100svh; display: flex; flex-direction: column; color: #fff; background: #0b0d12; }
+.ud__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; }
+.ud__back { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: #fff; }
+.ud__back:hover { background: rgba(255, 255, 255, 0.08); }
+.ud__tags { display: flex; align-items: center; gap: 8px; margin: 0 auto 0 4px; }
+.ud__tag { font-size: 12px; font-weight: 600; padding: 3px 11px; border-radius: var(--r-pill); border: 1px solid rgba(255, 255, 255, 0.6); }
+.ud .sim-tag { color: #d6d0ff; background: rgba(120, 104, 230, 0.22); border-color: rgba(214, 208, 255, 0.5); }
+.ud__stage { flex: 1; display: flex; flex-direction: column; }
+
+/* The handset. On a phone it is the screen itself; on a laptop it gets a body. */
+.ud__phone { display: flex; justify-content: center; }
+.handset {
+  position: relative; isolation: isolate; overflow: hidden;
+  width: 100%; height: calc(100svh - 64px); min-height: 560px;
+  display: flex; flex-direction: column; background: #0b0d12; color: #fff;
 }
-/* The PIN prompt belongs to the rider's wallet, not to TaxiPay: it looks different on purpose. */
-.ussd-sim__screen--wallet { background: #10161f; box-shadow: inset 0 0 0 1.5px var(--blue-soft); }
-.ussd-sim__text { flex: 1; }
-.ussd-sim__text span { display: block; white-space: pre-wrap; }
-.ussd-sim__first { font-weight: 700; }
-.ussd-sim__error { margin: 0; color: #ffb4ab; font-size: 14px; }
-.ussd-sim__reply input {
-  width: 100%; padding: 10px 12px; border: 1.5px solid var(--blue-soft); border-radius: var(--r-s);
-  background: transparent; color: var(--blue-soft); font: inherit; font-weight: 600; letter-spacing: 0.08em;
+.handset__status { display: none; }
+.dialer { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: clamp(14px, 3svh, 28px); padding: 0 clamp(20px, 7vw, 34px) clamp(20px, 4svh, 36px); }
+.dialer__display { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 96px; }
+.dialer__number { font-size: clamp(34px, 10vw, 42px); font-weight: 300; letter-spacing: 0.04em; text-align: center; line-height: 1.1; word-break: break-all; font-variant-numeric: tabular-nums; }
+.dialer__number--long { font-size: clamp(26px, 7.5vw, 32px); }
+.dialer__hint { border: 0; cursor: pointer; padding: 8px 16px; border-radius: var(--r-pill); background: rgba(255, 255, 255, 0.08); color: #c4cad4; font: inherit; font-size: 14px; }
+.dialer__hint b { color: #fff; font-weight: 600; letter-spacing: 0.04em; margin-left: 4px; }
+.dialer__hint:hover { background: rgba(255, 255, 255, 0.13); }
+.dialer__keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(10px, 2svh, 16px) clamp(18px, 6vw, 28px); justify-items: center; }
+.dialer__key {
+  width: clamp(64px, 19vw, 76px); aspect-ratio: 1; border-radius: 50%; border: 0; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  background: #1c2029; color: #fff; transition: background 120ms var(--ease), transform 120ms var(--ease);
+  -webkit-tap-highlight-color: transparent;
 }
-.ussd-sim__reply input::placeholder { color: rgba(158, 195, 255, 0.5); font-weight: 400; letter-spacing: 0; }
-.ussd-sim__reply input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.ussd-sim__clock { margin: 0; font-family: var(--font-sans); font-size: 12px; color: var(--on-dark-muted); }
-.ussd-sim__keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.ussd-sim__key {
-  min-height: 52px; border: 1px solid var(--rule); border-radius: var(--r-m); background: var(--paper);
-  font-family: var(--font-mono); font-size: 20px; font-weight: 600; color: var(--ink); cursor: pointer;
+.dialer__key:hover:not(:disabled) { background: #262b36; }
+.dialer__key:active:not(:disabled) { background: #343a48; transform: scale(0.96); }
+.dialer__key:focus-visible { outline: 2px solid var(--blue-soft); outline-offset: 3px; }
+.dialer__key:disabled { cursor: default; }
+.dialer__digit { font-size: clamp(26px, 8vw, 31px); font-weight: 400; line-height: 1; }
+.dialer__letters { font-size: 10px; font-weight: 600; letter-spacing: 0.16em; color: #8b93a1; padding-left: 0.16em; }
+.dialer__actions { display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; justify-items: center; }
+.dialer__call {
+  width: clamp(64px, 19vw, 72px); aspect-ratio: 1; border-radius: 50%; border: 0; cursor: pointer;
+  display: grid; place-items: center; background: #1fa855; color: #fff;
+  box-shadow: 0 10px 30px -8px rgba(31, 168, 85, 0.6); transition: background 120ms, transform 120ms;
 }
-.ussd-sim__key:hover:not(:disabled) { background: var(--panel); }
-.ussd-sim__key:active:not(:disabled) { transform: translateY(1px); }
-.ussd-sim__key:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-.ussd-sim__key:disabled { opacity: 0.4; cursor: default; }
-.ussd-sim__actions { display: flex; gap: 10px; }
-.ussd-sim__sms { display: flex; flex-direction: column; gap: 10px; }
-.sms { padding: 12px 14px; border-radius: var(--r-m) var(--r-m) var(--r-m) 4px; background: var(--panel); font-size: 14px; line-height: 1.45; }
-.sms p { margin: 0; }
-.sms__to { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px !important; }
-.ussd-sim__driver { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--blue-strong); padding: 6px 0; }
+.dialer__call:hover:not(:disabled) { background: #22b85d; }
+.dialer__call:active:not(:disabled) { transform: scale(0.95); }
+.dialer__call:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.dialer__call:disabled { opacity: 0.5; cursor: default; }
+.dialer__del { border: 0; background: none; color: #c4cad4; cursor: pointer; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; }
+.dialer__del:hover { background: rgba(255, 255, 255, 0.08); }
+
+/* Operator pop-ups, as Android shows a USSD session. */
+.ussd-dlg__scrim { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding: 22px; background: rgba(0, 0, 0, 0.58); animation: fade-in 160ms var(--ease); }
+.ussd-dlg {
+  width: 100%; max-width: 340px; padding: 24px 22px 10px; border-radius: 26px;
+  background: #242935; color: #eceef2; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.7);
+  font-size: 16px; line-height: 1.5; animation: dlg-in 200ms var(--ease);
+}
+.ussd-dlg__text { margin: 0; }
+.ussd-dlg__text span { display: block; }
+.ussd-dlg__text span:first-child { font-weight: 600; }
+.ussd-dlg__error { margin: 10px 0 0; font-size: 14px; color: #ffb4ab; }
+.ussd-dlg__input {
+  width: 100%; margin-top: 16px; padding: 8px 2px; border: 0; border-bottom: 2px solid var(--blue-soft);
+  background: transparent; color: #fff; font: inherit; font-size: 20px; letter-spacing: 0.1em; caret-color: var(--blue-soft);
+}
+.ussd-dlg__input:focus { outline: none; border-bottom-width: 3px; }
+.ussd-dlg__btns { display: flex; justify-content: flex-end; gap: 4px; margin-top: 14px; }
+.ussd-dlg__btn { border: 0; background: none; cursor: pointer; padding: 12px 16px; border-radius: var(--r-pill); color: var(--blue-soft); font: inherit; font-size: 15px; font-weight: 600; }
+.ussd-dlg__btn:hover { background: rgba(158, 195, 255, 0.1); }
+.ussd-dlg__btn:focus-visible { outline: 2px solid var(--blue-soft); outline-offset: 1px; }
+.ussd-dlg--running { display: flex; align-items: center; gap: 18px; padding: 24px; }
+.ussd-dlg__spinner { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.14); border-top-color: var(--blue-soft); animation: spin 800ms linear infinite; }
+/* The PIN prompt belongs to the rider's wallet, not to TaxiPay or the operator: it looks different on purpose. */
+.ussd-dlg--wallet { background: #f5f7fa; color: var(--ink); }
+.ussd-dlg__wallet { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: var(--blue-strong); }
+.ussd-dlg--wallet .ussd-dlg__input { color: var(--ink); border-bottom-color: var(--blue-strong); caret-color: var(--blue-strong); letter-spacing: 0.4em; }
+.ussd-dlg--wallet .ussd-dlg__btn { color: var(--blue-strong); }
+.ussd-dlg--wallet .ussd-dlg__btn:hover { background: var(--blue-wash); }
+.ussd-dlg--wallet .ussd-dlg__error { color: var(--failed); }
+
+/* The SMS receipt drops in like a heads-up notification. */
+.notif {
+  position: absolute; z-index: 3; top: 10px; left: 10px; right: 10px; display: flex; gap: 12px; align-items: flex-start;
+  padding: 12px 14px; border: 0; border-radius: 22px; text-align: left; cursor: pointer; font: inherit;
+  background: rgba(46, 51, 63, 0.94); color: #fff; backdrop-filter: blur(14px); box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.7);
+  animation: notif-in 360ms var(--ease);
+}
+.notif__icon { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: #1fa855; }
+.notif__body { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.notif__meta { font-size: 12px; color: #aab1bd; }
+.notif__title { font-size: 15px; font-weight: 600; }
+.notif__text { font-size: 14px; line-height: 1.4; color: #e3e6eb; }
+
+/* Beside the phone: how to try it, and what the driver's phone got. */
+.ud__info { display: flex; flex-direction: column; gap: 16px; padding: 32px 22px 48px; max-width: 460px; }
+.ud__title { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(40px, 9vw, 64px); line-height: 0.95; letter-spacing: -0.01em; }
+.ud__lead { margin: 0; font-size: 17px; line-height: 1.5; color: rgba(255, 255, 255, 0.8); }
+.ud__how-title { margin: 12px 0 0; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue-soft); }
+.ud__how { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.ud__how li { display: flex; gap: 12px; align-items: baseline; font-size: 16px; line-height: 1.45; color: rgba(255, 255, 255, 0.9); }
+.ud__how span { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.35); font-size: 12px; font-weight: 600; transform: translateY(-2px); }
+.ud__shortcut { margin: 0; font-size: 14px; color: rgba(255, 255, 255, 0.66); }
+.ud__driver { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: var(--r-m); background: rgba(255, 255, 255, 0.07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); animation: fade-in 300ms var(--ease); }
+.ud__driver p { margin: 0; }
+.ud__driver-label { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #8fe0a9; }
+.ud__driver-sms { font-size: 15px; line-height: 1.45; }
+.ud__driver-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; font-weight: 600; font-size: 15px; color: var(--blue-soft); }
+.ud__foot { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, 0.55); }
+
+/* Laptop or projector: the phone gets a body and a status bar, the notes sit beside it. */
+@media (min-width: 860px) {
+  .ud { background: radial-gradient(120% 80% at 30% 0%, #10295a 0%, var(--night) 45%, #040d20 100%); }
+  .ud__top { padding: 20px 32px; }
+  .ud__stage { flex-direction: row; align-items: center; justify-content: center; gap: clamp(48px, 7vw, 112px); padding: 0 32px 40px; }
+  .handset {
+    width: 384px; height: min(800px, calc(100svh - 120px)); min-height: 640px; border-radius: 54px;
+    border: 11px solid #05070b; box-shadow: 0 0 0 1.5px #2c323e, 0 50px 100px -30px rgba(0, 0, 0, 0.8), 0 0 120px -40px rgba(80, 140, 255, 0.35);
+  }
+  .handset__status { display: flex; justify-content: space-between; align-items: center; padding: 16px 26px 0; font-size: 14px; font-weight: 600; }
+  .handset__status-right { display: flex; align-items: center; gap: 7px; }
+  .handset__nodata { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: var(--r-pill); border: 1px solid rgba(255, 255, 255, 0.45); color: rgba(255, 255, 255, 0.85); }
+  .notif { top: 44px; }
+  .dialer { padding: 0 30px 34px; gap: 22px; }
+  .dialer__key { width: 74px; }
+  .dialer__keys { gap: 14px 26px; }
+  .ud__phone { flex: none; }
+  .ud__info { flex: 0 1 440px; padding: 0; }
+}
+
+@keyframes dlg-in { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+@keyframes notif-in { from { opacity: 0; transform: translateY(-24px); } to { opacity: 1; transform: none; } }
