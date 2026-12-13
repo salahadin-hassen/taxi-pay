@@ -9,6 +9,14 @@ describe('QR', () => {
     expect(parseScanned(payLink(driver, 'https://taxipay.example'))).toEqual({ driverQuery: 'taxi-0142', fareMinor: undefined })
     expect(parseScanned(payLink(driver, 'https://taxipay.example', 1500))).toEqual({ driverQuery: 'taxi-0142', fareMinor: 1500 })
   })
+  it('keeps sticker links short so the code stays coarse and easy to scan', () => {
+    const link = payLink(driver, 'https://taxipay-jimma.pages.dev')
+    expect(link).toBe('https://taxipay-jimma.pages.dev/#/pay/taxi-0142')
+    expect(qrMatrix(link).length).toBeLessThanOrEqual(37) // version 5 at error correction Q (the wallet link needed 45)
+  })
+  it('still reads stickers printed with the wallet in the link', () => {
+    expect(parseScanned('https://taxipay-jimma.pages.dev/#/pay/taxi-8980?w=https%3A%2F%2Filp.interledger-test.dev%2Fdriver')).toEqual({ driverQuery: 'taxi-8980', fareMinor: undefined })
+  })
   it('ignores a nonsense amount in a link', () => {
     expect(parseScanned('https://x.example/#/pay/taxi-0142?amount=-4')?.fareMinor).toBeUndefined()
     expect(parseScanned('https://x.example/#/pay/taxi-0142?amount=abc')?.fareMinor).toBeUndefined()

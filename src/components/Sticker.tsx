@@ -27,7 +27,7 @@ export function Sticker({ driver, link, className }: { driver: Driver; link: str
         <p className="sticker__scan-alt" lang="om">{LINES.scan[1]}</p>
         <p className="sticker__scan-alt" lang="am">{LINES.scan[2]}</p>
         <div className="sticker__qr">
-          <QRCode value={link} label={`Pay ${driver.name}`} size={400} />
+          <QRCode value={link} label={`Pay ${driver.name}`} size={400} fg="#000000" />
         </div>
         <div className="sticker__id">
           <span className="sticker__code">{driver.code}</span>

@@ -1,8 +1,8 @@
 import qrcode from 'qrcode-generator'
 import type { Driver } from './domain'
 
-/** Boolean module matrix for `text` (error correction M: survives a scuffed window sticker). */
-export function qrMatrix(text: string, ecc: 'L' | 'M' | 'Q' | 'H' = 'M'): boolean[][] {
+/** Boolean module matrix for `text`. Error correction Q: a quarter of the code can be creased, scuffed or dirty. */
+export function qrMatrix(text: string, ecc: 'L' | 'M' | 'Q' | 'H' = 'Q'): boolean[][] {
   const qr = qrcode(0, ecc)
   qr.addData(text)
   qr.make()
@@ -26,14 +26,15 @@ export function qrPath(m: boolean[][], quiet = 4): string {
 }
 
 /**
- * What a TaxiPay code encodes: a link into this app that carries the driver's
- * wallet address, so any phone camera opens the right screen. With a fare set
- * by the driver it also carries the amount (the incoming payment's value).
+ * What a TaxiPay code encodes: a short link into this app with the taxi code,
+ * so any phone camera opens the right screen. The phone finds the driver's
+ * name, plate and wallet in the shared driver directory, so the link stays
+ * short: fewer, bigger squares that still scan when the sticker is creased or
+ * printed in grey. With a fare set by the driver it also carries the amount.
+ * Older stickers with a ?w= wallet parameter still work.
  */
 export function payLink(driver: Driver, origin: string, fareMinor?: number): string {
-  const q = new URLSearchParams({ w: driver.walletAddress })
-  if (fareMinor) q.set('amount', String(fareMinor))
-  return `${origin}/#/pay/${driver.id}?${q.toString()}`
+  return `${origin}/#/pay/${driver.id}${fareMinor ? `?amount=${fareMinor}` : ''}`
 }
 
 /** Read a scanned or typed value: a pay link, a wallet address, or a taxi code. */
