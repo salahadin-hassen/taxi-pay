@@ -42,6 +42,7 @@ export const om: Dict = {
     drivers: 'Konkolaachiftoota',
     protocol: 'Pirootokoolii',
     safety: 'Nageenya',
+    ussd: 'USSD',
     driverApp: 'Appii konkolaachisaa',
     pay: 'Taarifa kaffali',
     skip: 'Gara qabiyyeetti darbi',
@@ -179,6 +180,8 @@ export const om: Dict = {
     codePlaceholder: 'TX-0142',
     find: 'Taaksii barbaadi',
     examples: 'Ykn taaksii fakkeenyaa yaali',
+    ussdTitle: 'Daataa hin qabduu? USSD n kaffali',
+    ussdSub: 'Fakkeenya baafata koodii bilbilamu karoorfame',
   },
   verify: {
     standardHint: 'Konkolaachisaan karaa kanaaf qindeesse. Taarifa biraa yoo walii galtan qofa jijjiiri.',

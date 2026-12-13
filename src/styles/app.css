@@ -203,6 +203,8 @@
 .example-taxi__text > span:first-child { display: inline-flex; align-items: center; gap: 8px; }
 .example-taxi__name { font-family: var(--font-sans); font-weight: 400; font-size: 13px; color: var(--on-dark-muted); }
 .example-taxi .example-tag { background: rgba(255, 255, 255, 0.12); color: rgba(255, 255, 255, 0.8); font-family: var(--font-sans); }
+.scan__ussd { width: 100%; text-decoration: none; color: inherit; }
+.scan__ussd .example-taxi__text > span:first-child { font-family: var(--font-sans); }
 
 /* ── Consent (styled as the wallet's, not TaxiPay's) ─────── */
 .consent-screen { min-height: 100dvh; background: #e6e3dc; display: flex; justify-content: center; align-items: flex-start; padding: 0; }

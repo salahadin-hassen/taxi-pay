@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useT } from '../../i18n'
 import { EXAMPLE_DRIVERS } from '../../lib/domain'
-import { navigate } from '../../lib/router'
+import { Link, navigate } from '../../lib/router'
 import { parseScanned } from '../../lib/qr'
 import { findDriver, getState } from '../../lib/store'
 import { AppBar, AppScreen } from '../../components/chrome'
@@ -141,6 +141,15 @@ export function ScanPage() {
             ))}
           </ul>
         </div>
+
+        <Link to="/ussd" className="example-taxi scan__ussd">
+          <Icon name="phone" size={20} />
+          <span className="example-taxi__text">
+            <span>{t.scan.ussdTitle}</span>
+            <span className="example-taxi__name">{t.scan.ussdSub}</span>
+          </span>
+          <Icon name="chevronRight" size={18} />
+        </Link>
       </div>
     </AppScreen>
   )

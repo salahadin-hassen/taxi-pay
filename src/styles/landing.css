@@ -10,14 +10,16 @@
 .nav--solid { background: color-mix(in srgb, var(--ivory) 94%, transparent); backdrop-filter: saturate(1.4) blur(12px); color: var(--ink); box-shadow: 0 1px 0 var(--rule); }
 .nav__logo { display: inline-flex; padding: 6px 0; border-radius: 6px; }
 .nav__links { display: none; gap: 28px; margin-left: 24px; font-size: 14.5px; font-weight: 500; }
-.nav__links a { opacity: 0.82; transition: opacity var(--d-2) var(--ease); padding: 6px 0; }
+.nav__links a { white-space: nowrap; opacity: 0.82; transition: opacity var(--d-2) var(--ease); padding: 6px 0; }
 .nav__links a:hover { opacity: 1; }
 .nav__end { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 .nav__end .lang, .nav__cta { display: none; }
 .nav--solid .icon-btn:hover { background: rgba(10, 26, 51, 0.07); }
 .nav:not(.nav--solid) .icon-btn:hover { background: rgba(255, 255, 255, 0.12); }
 @media (min-width: 768px) { .nav__end .lang, .nav__cta { display: inline-flex; } }
-@media (min-width: 1024px) { .nav__links { display: flex; } .nav__menu { display: none; } }
+.nav__cta { white-space: nowrap; }
+/* Five links and three languages need the room: below 1200px they move into the menu. */
+@media (min-width: 1200px) { .nav__links { display: flex; } .nav__menu { display: none; } }
 
 .menu { display: flex; flex-direction: column; min-height: calc(100dvh - 100px); padding-top: 16px; }
 .menu__link { font-size: 44px; line-height: 1.15; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }

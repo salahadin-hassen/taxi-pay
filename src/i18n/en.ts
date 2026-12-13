@@ -39,6 +39,7 @@ export const en = {
     drivers: 'Drivers',
     protocol: 'Protocol',
     safety: 'Safety',
+    ussd: 'USSD',
     driverApp: 'Driver app',
     pay: 'Pay a fare',
     skip: 'Skip to content',
@@ -176,6 +177,8 @@ export const en = {
     codePlaceholder: 'TX-0142',
     find: 'Find taxi',
     examples: 'Or try an example taxi',
+    ussdTitle: 'No data? Pay by USSD',
+    ussdSub: 'Preview of the planned dial-a-code menu',
   },
   verify: {
     standardHint: 'Set by the driver for this route. Change it only if you agreed a different fare.',

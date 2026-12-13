@@ -42,6 +42,7 @@ export const am: Dict = {
     drivers: 'ለአሽከርካሪዎች',
     protocol: 'ፕሮቶኮል',
     safety: 'ደህንነት',
+    ussd: 'USSD',
     driverApp: 'የአሽከርካሪ መተግበሪያ',
     pay: 'ታሪፍ ይክፈሉ',
     skip: 'ወደ ይዘቱ ዝለል',
@@ -179,6 +180,8 @@ export const am: Dict = {
     codePlaceholder: 'TX-0142',
     find: 'ታክሲውን ፈልግ',
     examples: 'ወይም የምሳሌ ታክሲ ይሞክሩ',
+    ussdTitle: 'ዳታ የለዎትም? በUSSD ይክፈሉ',
+    ussdSub: 'የታቀደው በኮድ የሚደወል ምናሌ ቅድመ እይታ',
   },
   verify: {
     standardHint: 'ሾፌሩ ለዚህ መስመር ያስቀመጠው። የተለየ ታሪፍ ከተስማሙ ብቻ ይቀይሩት።',

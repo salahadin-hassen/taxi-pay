@@ -53,6 +53,7 @@ function Nav() {
     ['#drivers', t.nav.drivers],
     ['#protocol', t.nav.protocol],
     ['#safety', t.nav.safety],
+    ['#ussd', t.nav.ussd],
   ] as const
   return (
     <>
@@ -739,6 +740,7 @@ function Footer() {
         <nav className="footer__links" aria-label="Footer">
           <Link to="/pay">{t.nav.pay}</Link>
           <Link to="/driver">{t.nav.driverApp}</Link>
+          <Link to="/ussd">{t.ussdSim.cta}</Link>
           <Link to="/design">{t.footer.system}</Link>
           <a href="https://openpayments.dev" rel="noreferrer" target="_blank">Open Payments</a>
           <a href="https://interledger.org" rel="noreferrer" target="_blank">Interledger</a>
